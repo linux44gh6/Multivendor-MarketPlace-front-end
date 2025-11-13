@@ -45,19 +45,19 @@ export default function Home() {
     {
       name: "Kids",
       slug: "kids",
-      image: "/placeholder.svg?key=wddz5",
+      image: "/Kids_category.png",
       description: "Toys and kids decorations",
     },
     {
       name: "Sports & Wellness",
       slug: "sports-wellness",
-      image: "/placeholder.svg?key=pv2iq",
+      image: "/sports.png",
       description: "Health, relaxation and exercise",
     },
     {
       name: "Entertainment",
       slug: "entertainment",
-      image: "/placeholder.svg?key=bu2v6",
+      image: "/gift-items-and-packages.jpg",
       description: "Games and entertainment",
     },
     {

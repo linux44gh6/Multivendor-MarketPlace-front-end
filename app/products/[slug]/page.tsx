@@ -30,10 +30,9 @@ export default function ProductPage({ params }: ProductPageProps) {
   return (
     <main className="flex-1">
       <div className="container py-8">
-        {/* Breadcrumbs */}
         <nav className="flex items-center text-sm mb-6">
           <Link href="/" className="text-muted-foreground hover:text-foreground">
-            Início
+            Home
           </Link>
           <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
           <Link href="/products" className="text-muted-foreground hover:text-foreground">
@@ -62,7 +61,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             <div>
               {product.isNew && (
                 <Badge className="mb-2" variant="secondary">
-                  Novo
+                  New
                 </Badge>
               )}
               <h1 className="text-2xl md:text-3xl font-bold">{product.name}</h1>
@@ -78,35 +77,40 @@ export default function ProductPage({ params }: ProductPageProps) {
                         }`}
                       />
                     ))}
-                  <span className="ml-2 text-sm text-muted-foreground">{product.rating} (42 avaliações)</span>
+                  <span className="ml-2 text-sm text-muted-foreground">{product.rating} (42 reviews)</span>
                 </div>
                 <Separator orientation="vertical" className="mx-4 h-4" />
-                <span className="text-sm text-muted-foreground">Código: {product.id}</span>
+                <span className="text-sm text-muted-foreground">Product ID: {product.id}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="text-3xl font-bold">R$ {product.price.toFixed(2).replace(".", ",")}</div>
+              <div className="text-3xl font-bold">${product.price.toFixed(2)}</div>
               <div className="text-sm text-muted-foreground">
-                Em até 10x de R$ {(product.price / 10).toFixed(2).replace(".", ",")} sem juros
+                Up to 10 installments of ${(product.price / 10).toFixed(2)} with no interest
               </div>
               <div className="flex items-center text-sm text-green-600">
-                <span className="font-medium">5% de desconto</span> no PIX ou Boleto
+                <span className="font-medium">5% discount</span> on Credit Card
               </div>
             </div>
 
             <Separator />
 
             <div className="space-y-4">
-              <h3 className="font-medium">Quantidade</h3>
+              <h3 className="font-medium">Quantity</h3>
               <ProductQuantity max={10} />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <AddToCartButton product={product} className="flex-1" />
+              <Link href={`/checkout?product=${product.id}`} className="flex-1">
+                <Button className="w-full" variant="default">
+                  Buy Now
+                </Button>
+              </Link>
               <Button variant="outline" size="icon">
                 <Heart className="h-5 w-5" />
-                <span className="sr-only">Adicionar aos favoritos</span>
+                <span className="sr-only">Add to Favorites</span>
               </Button>
             </div>
 
@@ -116,108 +120,108 @@ export default function ProductPage({ params }: ProductPageProps) {
               <div className="flex items-start gap-3">
                 <Truck className="h-5 w-5 text-primary mt-0.5" />
                 <div>
-                  <h4 className="font-medium">Entrega</h4>
-                  <p className="text-sm text-muted-foreground">Frete grátis para compras acima de R$ 199,00</p>
+                  <h4 className="font-medium">Shipping</h4>
+                  <p className="text-sm text-muted-foreground">Free shipping on orders over $199.00</p>
                   <Link href="#" className="text-sm text-primary hover:underline">
-                    Calcular frete
+                    Calculate shipping
                   </Link>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Clock className="h-5 w-5 text-primary mt-0.5" />
                 <div>
-                  <h4 className="font-medium">Disponibilidade</h4>
-                  <p className="text-sm text-muted-foreground">Em estoque - entrega em até 2 dias úteis</p>
+                  <h4 className="font-medium">Availability</h4>
+                  <p className="text-sm text-muted-foreground">In stock - delivery within 2 business days</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Shield className="h-5 w-5 text-primary mt-0.5" />
                 <div>
-                  <h4 className="font-medium">Garantia</h4>
-                  <p className="text-sm text-muted-foreground">7 dias para devolução e 12 meses de garantia</p>
+                  <h4 className="font-medium">Warranty</h4>
+                  <p className="text-sm text-muted-foreground">7 days for returns and 12 months warranty</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Product Tabs */}
         <Tabs defaultValue="description" className="mb-12">
           <TabsList className="w-full justify-start border-b rounded-none h-auto p-0">
             <TabsTrigger
               value="description"
               className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
             >
-              Descrição
+              Description
             </TabsTrigger>
             <TabsTrigger
               value="specifications"
               className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
             >
-              Especificações
+              Specifications
             </TabsTrigger>
             <TabsTrigger
               value="reviews"
               className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
             >
-              Avaliações (42)
+              Reviews (42)
             </TabsTrigger>
           </TabsList>
           <TabsContent value="description" className="pt-6">
             <div className="prose max-w-none">
               <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed euismod, nisl vel ultricies lacinia, nisl
-                nisl aliquam nisl, eu aliquam nisl nisl sit amet nisl. Sed euismod, nisl vel ultricies lacinia, nisl
-                nisl aliquam nisl, eu aliquam nisl nisl sit amet nisl.
+                This is a premium quality product that combines functionality with elegant design. Crafted with
+                attention to detail and built to last, it delivers exceptional performance and reliability for everyday
+                use.
               </p>
               <p>
-                Sed euismod, nisl vel ultricies lacinia, nisl nisl aliquam nisl, eu aliquam nisl nisl sit amet nisl. Sed
-                euismod, nisl vel ultricies lacinia, nisl nisl aliquam nisl, eu aliquam nisl nisl sit amet nisl.
+                Whether you're a professional or a casual user, this product offers versatility and ease of use.
+                Experience the difference that quality makes with our carefully selected materials and expert
+                craftsmanship.
               </p>
-              <h3>Características</h3>
+              <h3>Features</h3>
               <ul>
-                <li>Alta qualidade e durabilidade</li>
-                <li>Design moderno e elegante</li>
-                <li>Fácil de usar e limpar</li>
-                <li>Compatível com diversos dispositivos</li>
-                <li>Garantia de 12 meses do fabricante</li>
+                <li>High quality and durability</li>
+                <li>Modern and elegant design</li>
+                <li>Easy to use and clean</li>
+                <li>Compatible with various devices</li>
+                <li>12 months manufacturer warranty</li>
               </ul>
             </div>
           </TabsContent>
           <TabsContent value="specifications" className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-medium mb-4">Informações Técnicas</h3>
+                <h3 className="font-medium mb-4">Technical Information</h3>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Marca</div>
+                    <div className="text-muted-foreground">Brand</div>
                     <div>BrazilMart</div>
                   </div>
                   <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Modelo</div>
+                    <div className="text-muted-foreground">Model</div>
                     <div>XYZ-2023</div>
                   </div>
                   <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Dimensões</div>
+                    <div className="text-muted-foreground">Dimensions</div>
                     <div>10 x 15 x 5 cm</div>
                   </div>
                   <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Peso</div>
+                    <div className="text-muted-foreground">Weight</div>
                     <div>0.5 kg</div>
                   </div>
                   <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Cor</div>
-                    <div>Preto</div>
+                    <div className="text-muted-foreground">Color</div>
+                    <div>Black</div>
                   </div>
                 </div>
               </div>
               <div>
-                <h3 className="font-medium mb-4">Conteúdo da Embalagem</h3>
+                <h3 className="font-medium mb-4">Package Contents</h3>
                 <ul className="list-disc pl-5 space-y-2">
-                  <li>1x Produto principal</li>
-                  <li>1x Manual de instruções</li>
-                  <li>1x Certificado de garantia</li>
-                  <li>1x Cabo de alimentação</li>
+                  <li>1x Main Product</li>
+                  <li>1x Instruction Manual</li>
+                  <li>1x Warranty Certificate</li>
+                  <li>1x Power Cable</li>
                 </ul>
               </div>
             </div>
@@ -226,7 +230,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Avaliações dos Clientes</h3>
+                  <h3 className="font-medium">Customer Reviews</h3>
                   <div className="flex items-center mt-1">
                     <div className="flex">
                       {Array(5)
@@ -241,11 +245,11 @@ export default function ProductPage({ params }: ProductPageProps) {
                         ))}
                     </div>
                     <span className="ml-2 text-muted-foreground">
-                      {product.rating} de 5 ({42} avaliações)
+                      {product.rating} out of 5 ({42} reviews)
                     </span>
                   </div>
                 </div>
-                <Button>Escrever Avaliação</Button>
+                <Button>Write a Review</Button>
               </div>
 
               <Separator />
@@ -257,7 +261,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                     <div className="flex items-center">
                       <div className="font-medium">Maria Silva</div>
                       <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">12/04/2023</div>
+                      <div className="text-sm text-muted-foreground">04/12/2023</div>
                     </div>
                     <div className="flex">
                       {Array(5)
@@ -271,7 +275,8 @@ export default function ProductPage({ params }: ProductPageProps) {
                     </div>
                   </div>
                   <p className="text-sm">
-                    Produto excelente! Superou minhas expectativas. Entrega rápida e bem embalado. Recomendo a todos.
+                    Excellent product! Exceeded my expectations. Fast delivery and well packaged. Highly recommend to
+                    everyone.
                   </p>
                 </div>
 
@@ -280,9 +285,9 @@ export default function ProductPage({ params }: ProductPageProps) {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center">
-                      <div className="font-medium">João Santos</div>
+                      <div className="font-medium">John Santos</div>
                       <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">28/03/2023</div>
+                      <div className="text-sm text-muted-foreground">03/28/2023</div>
                     </div>
                     <div className="flex">
                       {Array(5)
@@ -295,9 +300,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                         ))}
                     </div>
                   </div>
-                  <p className="text-sm">
-                    Bom produto, mas demorou um pouco para chegar. A qualidade é boa e atendeu às minhas necessidades.
-                  </p>
+                  <p className="text-sm">Good product, but took a while to arrive. Quality is good and met my needs.</p>
                 </div>
 
                 <Separator />
@@ -307,7 +310,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                     <div className="flex items-center">
                       <div className="font-medium">Ana Oliveira</div>
                       <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">15/03/2023</div>
+                      <div className="text-sm text-muted-foreground">03/15/2023</div>
                     </div>
                     <div className="flex">
                       {Array(5)
@@ -321,13 +324,13 @@ export default function ProductPage({ params }: ProductPageProps) {
                     </div>
                   </div>
                   <p className="text-sm">
-                    Simplesmente perfeito! Já é o segundo que compro. Qualidade impecável e preço justo.
+                    Simply perfect! Already bought a second one. Impeccable quality and fair price.
                   </p>
                 </div>
               </div>
 
               <div className="flex justify-center mt-6">
-                <Button variant="outline">Ver Mais Avaliações</Button>
+                <Button variant="outline">View More Reviews</Button>
               </div>
             </div>
           </TabsContent>
@@ -335,7 +338,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
         {/* Related Products */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">Produtos Relacionados</h2>
+          <h2 className="text-2xl font-bold mb-6">Related Products</h2>
           <Suspense fallback={<RelatedProductsSkeleton />}>
             <RelatedProducts categoryId={product.category} currentProductId={product.id} />
           </Suspense>
