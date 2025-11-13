@@ -36,8 +36,8 @@ export default function ProductPage({ params }: ProductPageProps) {
             Início
           </Link>
           <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
-          <Link href="/produtos" className="text-muted-foreground hover:text-foreground">
-            Produtos
+          <Link href="/products" className="text-muted-foreground hover:text-foreground">
+            Products
           </Link>
           <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
           <Link

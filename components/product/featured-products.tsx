@@ -15,7 +15,7 @@ export function FeaturedProducts() {
         ))}
       </div>
       <div className="flex justify-center mt-6">
-        <Link href="/produtos" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
+        <Link href="/products" className="inline-flex items-center text-sm font-medium text-primary hover:underline">
           Ver todos os produtos
           <ArrowRight className="ml-1 h-4 w-4" />
         </Link>

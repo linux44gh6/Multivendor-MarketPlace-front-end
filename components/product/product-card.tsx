@@ -26,7 +26,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative overflow-hidden rounded-lg border bg-white transition-all hover:shadow-md">
-      <Link href={`/produtos/${product.slug}`} className="relative block aspect-square overflow-hidden">
+      <Link href={`/products/${product.slug}`} className="relative block aspect-square overflow-hidden">
         <Image
           src={product.images[0] || "/placeholder.svg"}
           alt={product.name}
