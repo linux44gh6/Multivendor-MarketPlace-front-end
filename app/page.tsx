@@ -72,7 +72,7 @@ export default function Home() {
     <main className="flex-1">
       {/* Writer's Day Banner */}
       <div className="bg-zinc-100 py-2 text-center text-sm">
-        <span>Writer's Day {new Date().toLocaleDateString()}</span>
+        <span>Yours Day {new Date().toLocaleDateString()}</span>
 
       </div>
 
