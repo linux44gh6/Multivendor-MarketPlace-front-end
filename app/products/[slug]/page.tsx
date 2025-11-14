@@ -103,7 +103,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
             <div className="flex flex-col sm:flex-row gap-3">
               <AddToCartButton product={product} className="flex-1" />
-              <Link href={`/checkout?product=${product.id}`} className="flex-1">
+              <Link href={`/singlecheckout?product=${product.id}`} className="flex-1">
                 <Button className="w-full" variant="default">
                   Buy Now
                 </Button>
