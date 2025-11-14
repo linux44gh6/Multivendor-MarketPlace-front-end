@@ -29,7 +29,7 @@ export function SubloversSection() {
       </div>
 
       {/* Mimonoar - Dia do Escritor */}
-      <div className="mt-8 bg-zinc-100 rounded-lg p-4">
+      {/* <div className="mt-8 bg-zinc-100 rounded-lg p-4">
         <div className="flex flex-col md:flex-row items-center">
           <div className="md:w-2/3 flex items-center">
             <div className="mr-4">
@@ -55,7 +55,7 @@ export function SubloversSection() {
             <Image src="/qr-code.png" alt="QR Code" width={100} height={100} className="rounded-md" />
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }

@@ -20,7 +20,7 @@ export function CategoryShowcase({ title, categories }: CategoryShowcaseProps) {
       <div className="flex items-center justify-between">
         <h2 className="text-xl md:text-2xl font-bold">{title}</h2>
         <Link href="/categorias" className="text-sm font-medium flex items-center text-primary">
-          Ver todas
+          view All
           <ArrowRight className="ml-1 h-4 w-4" />
         </Link>
       </div>
