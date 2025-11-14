@@ -13,11 +13,12 @@ interface ProductQuantityProps {
   min?: number
   max?: number
   onChange?: (quantity: number) => void
+  setSingleProductQuantity?:any
 }
 
-export function ProductQuantity({ initialQuantity = 1, min = 1, max = 99, onChange }: ProductQuantityProps) {
+export function ProductQuantity({ initialQuantity = 1, min = 1, max = 99, onChange,setSingleProductQuantity=1 }: ProductQuantityProps) {
   const [quantity, setQuantity] = useState(initialQuantity)
-
+  setSingleProductQuantity(quantity)
   const increment = () => {
     if (quantity < max) {
       const newQuantity = quantity + 1

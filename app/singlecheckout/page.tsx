@@ -26,12 +26,13 @@ export default function SingleCheckoutPage() {
   const { toast } = useToast()
   const searchItem=useSearchParams()
   const productId = searchItem.get("product")
-  const product = getProductById(productId!)
-  console.log(product)
+  
+ 
   const { items, cartTotal, clearCart } = useCart()
   const [isProcessing, setIsProcessing] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("credit-card")
   const [shippingMethod, setShippingMethod] = useState("standard")
+  const item = getProductById(productId!)
 
   const shippingCost = shippingMethod === "express" ? 25.9 : 15.9
   const totalWithShipping = cartTotal + shippingCost
@@ -49,7 +50,7 @@ export default function SingleCheckoutPage() {
         description: "You'll receive an email with your order details.",
       })
 
-      router.push("/checkout/confirmation")
+      router.push("/single checkout/confirmation")
     }, 2000)
   }
 
