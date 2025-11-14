@@ -27,8 +27,8 @@ export default function Home() {
       description: "Home decor and utilities",
     },
     {
-      name: "Electronics",
-      slug: "electronics",
+      name: "Skin Care & Beauty",
+      slug: "beauty",
       image: "/electronics-components.png",
       description: "Technology and gadgets",
     },
@@ -55,9 +55,9 @@ export default function Home() {
       description: "Health, relaxation and exercise",
     },
     {
-      name: "Entertainment",
-      slug: "entertainment",
-      image: "/gift-items-and-packages.jpg",
+      name: "Electronics",
+      slug: "electronics",
+      image: "/electronics-components.png",
       description: "Games and entertainment",
     },
     {
@@ -136,18 +136,18 @@ export default function Home() {
       </section>
 
       {/* Writing Supplies */}
-      <section className="py-8 bg-zinc-50">
+      {/* <section className="py-8 bg-zinc-50">
         <div className="container">
           <WritingSupplies />
         </div>
-      </section>
+      </section> */}
 
       {/* Featured Authors */}
-      <section className="py-8 bg-white">
+      {/* <section className="py-8 bg-white">
         <div className="container">
           <FeaturedAuthors />
         </div>
-      </section>
+      </section> */}
 
       {/* Featured Products */}
       <section className="py-8 bg-zinc-50">
