@@ -22,13 +22,13 @@ export function WritersDayBanner() {
 
           <div className="flex gap-4">
             <Link
-              href="/shop"
+              href="/products"
               className="inline-block bg-teal-500 text-white font-semibold px-8 py-3 rounded-lg hover:bg-teal-400 transition-colors"
             >
               Shop Now
             </Link>
             <Link
-              href="/collections"
+              href="/products"
               className="inline-block bg-white/20 text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/30 transition-colors border border-white/40"
             >
               Explore Collections

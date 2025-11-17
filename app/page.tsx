@@ -86,12 +86,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Book Recommendations */}
+      {/* Book Recommendations
       <section className="py-8 bg-zinc-50">
         <div className="container">
           <BookRecommendations />
         </div>
-      </section>
+      </section> */}
 
       {/* Features */}
       <section className="border-t border-b py-6 bg-white">
