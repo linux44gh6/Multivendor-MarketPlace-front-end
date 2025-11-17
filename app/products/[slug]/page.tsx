@@ -1,4 +1,5 @@
-import { Suspense } from "react"
+"use client"
+import { Suspense, useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronRight, Star, Truck, Clock, Shield, Heart } from "lucide-react"
@@ -22,7 +23,7 @@ interface ProductPageProps {
 
 export default function ProductPage({ params }: ProductPageProps) {
   const product = getProductBySlug(params.slug)
-
+  const [quantity,setQuantity]=useState(0)
   if (!product) {
     notFound()
   }
@@ -98,12 +99,12 @@ export default function ProductPage({ params }: ProductPageProps) {
 
             <div className="space-y-4">
               <h3 className="font-medium">Quantity</h3>
-              <ProductQuantity max={10} />
+              <ProductQuantity max={10} setSingleProductQuantity={setQuantity}/>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <AddToCartButton product={product} className="flex-1" />
-              <Link href={`/checkout?product=${product.id}`} className="flex-1">
+              <Link href={`/singlecheckout?product=${product.id}?quantity=${quantity}`} className="flex-1">
                 <Button className="w-full" variant="default">
                   Buy Now
                 </Button>

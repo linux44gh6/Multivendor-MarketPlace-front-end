@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Heart, Search, ShoppingCart, User, ChevronDown } from "lucide-react"
+import { usePathname } from 'next/navigation'
+import { Heart, Search, ShoppingCart, User, ChevronDown } from 'lucide-react'
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,12 +12,15 @@ import { CartSheet } from "@/components/cart/cart-sheet"
 import { useCart } from "@/components/cart/use-cart"
 import { MegaMenu } from "@/components/mega-menu"
 import { Logo } from "@/components/ui/Logo"
+import { AuthDialog } from "../authDiaLouge"
+
 
 export default function Header() {
   const pathname = usePathname()
   const { items } = useCart()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false)
 
   const isAdminPage = pathname?.startsWith("/admin")
 
@@ -27,8 +30,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
-      {/* Top Bar */}
-      <div className="bg-primary text-primary-foreground py-1 text-xs">
+       <div className="bg-primary text-primary-foreground py-1 text-xs">
         <div className="container flex justify-between items-center">
           <div className="flex items-center">
             <span>Check out our stores ➜</span>
@@ -61,7 +63,6 @@ export default function Header() {
           </div>
         </div>
       </div>
-
       {/* Main Header */}
       <div className="container py-2">
         <div className="flex items-center justify-between">
@@ -91,7 +92,12 @@ export default function Header() {
           {/* User Actions */}
           <div className="flex items-center space-x-6">
             <div className="flex flex-col items-center">
-              <Button variant="ghost" size="sm" className="flex items-center space-x-1 text-xs">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsAuthDialogOpen(true)}
+                className="flex items-center space-x-1 text-xs"
+              >
                 <User className="h-4 w-4" />
                 <span>Sign In</span>
                 <ChevronDown className="h-3 w-3" />
@@ -133,13 +139,13 @@ export default function Header() {
           <Link href="/fashion" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Fashion
           </Link>
-          <Link href="/home" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Home
           </Link>
-          <Link href="/electronics" className="text-zinc-700 hover:text-primary whitespace-nowrap">
-            Electronics
+          <Link href="/beauty" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+            Skin Care & Beauty
           </Link>
-          <Link href="/stationery" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/Organic_essentials" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Organic Essentials
           </Link>
           <Link href="/kids" className="text-zinc-700 hover:text-primary whitespace-nowrap">
@@ -149,6 +155,8 @@ export default function Header() {
       </div>
 
       <CartSheet open={isCartOpen} onOpenChange={setIsCartOpen} />
+      
+      <AuthDialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} />
     </header>
   )
 }
