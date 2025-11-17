@@ -19,10 +19,51 @@ const fontSans = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "Mimos Korea Design - Your Online Store",
-  description: "Complete e-commerce platform with Korean products",
-  authors: [{ name: "Mimos Korea Design" }],
-    generator: 'v0.app'
+  title: "E-Mart - Your Online Marketplace",
+  description:
+    "E-Mart is your go-to online marketplace for electronics, fashion, and lifestyle products. Fast shipping and secure checkout.",
+  authors: [{ name: "E-Mart Team" }],
+  keywords: [
+    "ecommerce",
+    "online store",
+    "shopping",
+    "electronics",
+    "fashion",
+    "lifestyle",
+    "home",
+  ],
+  viewport: "width=device-width, initial-scale=1.0",
+  generator: "E-Mart Platform v1",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "E-Mart - Your Online Marketplace",
+    description:
+      "Shop electronics, fashion, and lifestyle products at E-Mart. Enjoy fast shipping and secure checkout.",
+    url: "https://www.e-mart.com",
+    siteName: "E-Mart",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "E-Mart Online Store",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "E-Mart - Your Online Marketplace",
+    description:
+      "Shop electronics, fashion, and lifestyle products at E-Mart. Enjoy fast shipping and secure checkout.",
+    creator: "@emart_store",
+    images: ["/og-image.png"],
+  },
 }
 
 export default function RootLayout({
@@ -32,13 +73,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("min-h-screen bg-background font-sans antialiased", fontSans.variable)}>
+      <body
+        className={cn(
+          "min-h-screen bg-background font-sans antialiased text-gray-900",
+          fontSans.variable
+        )}
+      >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <AuthProvider>
             <CartProvider>
               <div className="relative flex min-h-screen flex-col">
                 <Header />
-                <div className="flex-1">{children}</div>
+                <main role="main" className="flex-1">
+                  {children}
+                </main>
                 <Footer />
               </div>
               <Toaster />
