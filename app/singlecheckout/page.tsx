@@ -50,14 +50,14 @@ export default function SingleCheckoutPage() {
         description: "You'll receive an email with your order details.",
       })
 
-      router.push("/single checkout/confirmation")
+      router.push("/confirmation")
     }, 2000)
   }
 
-  if (items.length === 0) {
-    router.push("/singlecheckout")
-    return null
-  }
+  // if (items.length === 0) {
+  //   router.push("/singlecheckout")
+  //   return null
+  // }
 
   return (
     <div className="container py-8">

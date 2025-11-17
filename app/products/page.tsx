@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import Link from "next/link"
 import { Star, Filter, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { getProducts } from "@/lib/products"
+import { useSearchParams } from "next/navigation"
 
 const allProducts = getProducts()
 
@@ -28,6 +29,23 @@ export default function AllProducts() {
   const [currentPage, setCurrentPage] = useState(1)
   const [showFilters, setShowFilters] = useState(true)
 
+  const searchParams = useSearchParams()
+
+  // --- FIX: Apply ?filter= only once without infinite re-render ---
+  useEffect(() => {
+    const urlFilter = searchParams.get("filter")
+
+    if (
+      urlFilter &&
+      CATEGORIES.includes(urlFilter) &&
+      urlFilter !== selectedCategory
+    ) {
+      setSelectedCategory(urlFilter)
+      setCurrentPage(1)
+    }
+  }, [searchParams]) // DO NOT add selectedCategory here (prevents infinite loop)
+
+  // --- FILTERING ---
   const filteredProducts = useMemo(() => {
     return allProducts.filter((product) => {
       const categoryMatch = selectedCategory === "All" || product.category === selectedCategory
@@ -41,8 +59,12 @@ export default function AllProducts() {
   }, [selectedCategory, selectedPriceRange, selectedRating, searchQuery])
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
-  const paginatedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  )
 
+  // --- HANDLERS ---
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category)
     setCurrentPage(1)
@@ -67,20 +89,27 @@ export default function AllProducts() {
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex gap-6">
-          {/* Sidebar Filters */}
+          
+          {/* SIDEBAR FILTERS */}
           <aside className={`${showFilters ? "block" : "hidden"} w-full md:w-64 lg:w-80`}>
             <div className="sticky top-4 space-y-6 bg-white p-6 rounded-lg border border-teal-200">
-              {/* Filter Header */}
+              
+              {/* Header */}
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-teal-500">Filters</h2>
-                <button onClick={() => setShowFilters(false)} className="md:hidden text-teal-500 hover:text-teal-700">
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="md:hidden text-teal-500 hover:text-teal-700"
+                >
                   <X size={20} />
                 </button>
               </div>
 
               {/* Search */}
               <div>
-                <label className="block text-sm font-semibold text-teal-500 mb-2">Search Products</label>
+                <label className="block text-sm font-semibold text-teal-500 mb-2">
+                  Search Products
+                </label>
                 <Input
                   placeholder="Search by name..."
                   value={searchQuery}
@@ -98,7 +127,6 @@ export default function AllProducts() {
                       <input
                         type="radio"
                         name="category"
-                        value={category}
                         checked={selectedCategory === category}
                         onChange={() => handleCategoryChange(category)}
                         className="w-4 h-4 text-teal-500 cursor-pointer"
@@ -109,7 +137,7 @@ export default function AllProducts() {
                 </div>
               </div>
 
-              {/* Price Range */}
+              {/* Price */}
               <div>
                 <h3 className="font-semibold text-teal-500 mb-3">Price Range</h3>
                 <div className="space-y-2">
@@ -118,10 +146,9 @@ export default function AllProducts() {
                       <input
                         type="radio"
                         name="price"
-                        value={index}
                         checked={selectedPriceRange === index}
                         onChange={() => handlePriceChange(index)}
-                        className="w-4 h-4 text-teal-500 cursor-pointer"
+                        className="w-4 h-4 text-teal-500"
                       />
                       <span className="text-sm text-teal-500">{range.label}</span>
                     </label>
@@ -129,7 +156,7 @@ export default function AllProducts() {
                 </div>
               </div>
 
-              {/* Rating Filter */}
+              {/* Rating */}
               <div>
                 <h3 className="font-semibold text-teal-500 mb-3">Minimum Rating</h3>
                 <div className="space-y-2">
@@ -138,21 +165,22 @@ export default function AllProducts() {
                       <input
                         type="radio"
                         name="rating"
-                        value={rating}
                         checked={selectedRating === rating}
                         onChange={() => handleRatingChange(rating)}
-                        className="w-4 h-4 text-teal-500 cursor-pointer"
+                        className="w-4 h-4 text-teal-500"
                       />
-                      <span className="text-sm text-teal-500">{rating === 0 ? "All Ratings" : `${rating}+ Stars`}</span>
+                      <span className="text-sm text-teal-500">
+                        {rating === 0 ? "All Ratings" : `${rating}+ Stars`}
+                      </span>
                     </label>
                   ))}
                 </div>
               </div>
 
-              {/* Clear Filters */}
+              {/* Clear */}
               <Button
                 variant="outline"
-                className="w-full text-teal-600 border-teal-300 hover:bg-teal-50 bg-transparent"
+                className="w-full text-teal-600 border-teal-300 hover:bg-teal-50"
                 onClick={() => {
                   setSelectedCategory("All")
                   setSelectedPriceRange(0)
@@ -166,17 +194,19 @@ export default function AllProducts() {
             </div>
           </aside>
 
-          {/* Main Content */}
+          {/* MAIN CONTENT */}
           <div className="flex-1">
-            {/* Filter Toggle & Results Count */}
+
+            {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div className="text-sm text-teal-500">
-                Showing <span className="font-semibold text-teal-500">{paginatedProducts.length}</span> of{" "}
-                <span className="font-semibold text-teal-500">{filteredProducts.length}</span> products
+                Showing <span className="font-semibold">{paginatedProducts.length}</span> of{" "}
+                <span className="font-semibold">{filteredProducts.length}</span> products
               </div>
+
               <Button
                 variant="outline"
-                className="md:hidden text-teal-600 border-teal-300 hover:bg-teal-50 gap-2 bg-transparent"
+                className="md:hidden text-teal-600 border-teal-300 hover:bg-teal-50 gap-2"
                 onClick={() => setShowFilters(!showFilters)}
               >
                 <Filter size={18} />
@@ -190,18 +220,20 @@ export default function AllProducts() {
                 {paginatedProducts.map((product) => (
                   <Link key={product.id} href={`/products/${product.slug}`} className="group">
                     <Card className="overflow-hidden hover:shadow-lg transition-shadow border-teal-200">
-                      {/* Product Image */}
+                      
                       <div className="relative bg-teal-50 aspect-square overflow-hidden">
                         <img
                           src={product.images[0] || "/placeholder.svg"}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                         />
+
                         {product.isNew && (
                           <div className="absolute top-3 right-3 bg-teal-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
                             New
                           </div>
                         )}
+
                         {product.stock === 0 && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                             <span className="text-white font-semibold">Out of Stock</span>
@@ -209,13 +241,11 @@ export default function AllProducts() {
                         )}
                       </div>
 
-                      {/* Product Info */}
                       <div className="p-4">
                         <h3 className="font-semibold text-teal-500 mb-2 line-clamp-2 group-hover:text-teal-600">
                           {product.name}
                         </h3>
 
-                        {/* Rating */}
                         <div className="flex items-center gap-1 mb-3">
                           <div className="flex">
                             {Array.from({ length: 5 }).map((_, i) => (
@@ -223,7 +253,9 @@ export default function AllProducts() {
                                 key={i}
                                 size={14}
                                 className={
-                                  i < Math.floor(product.rating) ? "fill-yellow-400 text-yellow-400" : "text-teal-300"
+                                  i < Math.floor(product.rating)
+                                    ? "fill-yellow-400 text-yellow-400"
+                                    : "text-teal-300"
                                 }
                               />
                             ))}
@@ -231,9 +263,10 @@ export default function AllProducts() {
                           <span className="text-xs text-teal-500">({product.rating})</span>
                         </div>
 
-                        {/* Price */}
                         <div className="flex items-center justify-between">
-                          <span className="text-lg font-bold text-teal-500">${product.price.toFixed(2)}</span>
+                          <span className="text-lg font-bold text-teal-500">
+                            ${product.price.toFixed(2)}
+                          </span>
                           <Button size="sm" className="bg-teal-500 hover:bg-teal-600 text-white">
                             View
                           </Button>
@@ -248,7 +281,7 @@ export default function AllProducts() {
                 <p className="text-teal-500 text-lg">No products found matching your filters.</p>
                 <Button
                   variant="outline"
-                  className="mt-4 text-teal-600 border-teal-300 hover:bg-teal-50 bg-transparent"
+                  className="mt-4 text-teal-600 border-teal-300 hover:bg-teal-50"
                   onClick={() => {
                     setSelectedCategory("All")
                     setSelectedPriceRange(0)

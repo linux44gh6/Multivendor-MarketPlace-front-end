@@ -133,22 +133,22 @@ export default function Header() {
         {/* Navigation Menu */}
         <nav className="flex items-center space-x-6 mt-2 text-sm overflow-x-auto pb-2">
           <MegaMenu />
-          <Link href="/flash-sales" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/flash-sale" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Flash Sales
           </Link>
-          <Link href="/fashion" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/products?filter=fashion" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Fashion
           </Link>
           <Link href="/" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Home
           </Link>
-          <Link href="/beauty" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/products?filter=beauty" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Skin Care & Beauty
           </Link>
-          <Link href="/Organic_essentials" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/products?filter=Organic_essentials" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Organic Essentials
           </Link>
-          <Link href="/kids" className="text-zinc-700 hover:text-primary whitespace-nowrap">
+          <Link href="/products?filter=kids" className="text-zinc-700 hover:text-primary whitespace-nowrap">
             Kids
           </Link>
         </nav>

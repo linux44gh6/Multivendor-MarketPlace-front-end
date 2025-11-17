@@ -42,16 +42,16 @@ export function OrderActions({ id }: OrderActionsProps) {
       setShowCancelDialog(false)
 
       toast({
-        title: "Pedido cancelado",
-        description: "O pedido foi cancelado com sucesso.",
+        title: "Order Cancelled",
+        description: "The order has been successfully cancelled.",
       })
     }, 1000)
   }
 
   const handleShip = () => {
     toast({
-      title: "Pedido enviado",
-      description: "O status do pedido foi atualizado para 'Enviado'.",
+      title: "Order Shipped",
+      description: "The order status has been updated to 'Shipped'.",
     })
   }
 
@@ -61,36 +61,36 @@ export function OrderActions({ id }: OrderActionsProps) {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon">
             <MoreHorizontal className="h-4 w-4" />
-            <span className="sr-only">Abrir menu</span>
+            <span className="sr-only">Open menu</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link href={`/admin/pedidos/${id}`}>
+            <Link href={`/admin/orders/${id}`}>
               <Pencil className="mr-2 h-4 w-4" />
-              Detalhes
+              Details
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={`/admin/pedidos/${id}/nota-fiscal`}>
+            <Link href={`/admin/orders/${id}/invoice`}>
               <FileText className="mr-2 h-4 w-4" />
-              Nota Fiscal
+              Invoice
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleShip}>
             <Truck className="mr-2 h-4 w-4" />
-            Marcar como enviado
+            Mark as Shipped
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={`/admin/pedidos/${id}/imprimir`} target="_blank">
+            <Link href={`/admin/orders/${id}/print`} target="_blank">
               <Printer className="mr-2 h-4 w-4" />
-              Imprimir
+              Print
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setShowCancelDialog(true)} className="text-red-600">
             <Ban className="mr-2 h-4 w-4" />
-            Cancelar pedido
+            Cancel Order
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -98,16 +98,15 @@ export function OrderActions({ id }: OrderActionsProps) {
       <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancelar pedido?</AlertDialogTitle>
+            <AlertDialogTitle>Cancel Order?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja cancelar este pedido? Esta ação enviará uma notificação ao cliente e reembolsará o
-              valor pago.
+              Are you sure you want to cancel this order? This action will notify the customer and refund the payment.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Voltar</AlertDialogCancel>
+            <AlertDialogCancel>Back</AlertDialogCancel>
             <AlertDialogAction onClick={handleCancel} disabled={isCancelling} className="bg-red-600 hover:bg-red-700">
-              {isCancelling ? "Cancelando..." : "Confirmar cancelamento"}
+              {isCancelling ? "Cancelling..." : "Confirm Cancellation"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
