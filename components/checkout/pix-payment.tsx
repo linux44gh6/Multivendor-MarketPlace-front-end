@@ -1,11 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
-import { Copy, Check } from "lucide-react"
-
+import { Copy, Check, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
-import { useState } from "react"
 
 interface PixPaymentProps {
   amount: number
@@ -13,74 +12,48 @@ interface PixPaymentProps {
 
 export function PixPayment({ amount }: PixPaymentProps) {
   const [copied, setCopied] = useState(false)
-  const discountedAmount = amount * 0.95
-  const pixCode =
-    "00020126580014BR.GOV.BCB.PIX0136a629532e-7693-4846-b028-f142082d7b0752040000530398654041.005802BR5913BrazilMart6008Sao Paulo62290525mpqrinter12345abcdef3456789012345630454F8"
+  const paymentCode =
+    "EMART-INSTANT-PAY-00020126580014EMART.MARKETPLACE.PAY0136a629532e-7693-4846-b028-f142082d7b07"
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(pixCode)
+    navigator.clipboard.writeText(paymentCode)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-lg border bg-muted/50 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Total com desconto de 5%:</p>
-            <p className="text-2xl font-bold text-green-600">{formatCurrency(discountedAmount)}</p>
-            <p className="text-sm text-muted-foreground">
-              De {formatCurrency(amount)} por {formatCurrency(discountedAmount)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-medium">Você economiza:</p>
-            <p className="text-lg font-bold text-green-600">{formatCurrency(amount * 0.05)}</p>
-          </div>
+    <div className="space-y-5">
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-center justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            5% Instant Pay Discount Applied
+          </p>
+          <p className="text-2xl font-extrabold text-emerald-800 mt-0.5">{formatCurrency(amount)}</p>
         </div>
+        <ShieldCheck className="h-8 w-8 text-emerald-600" />
       </div>
 
-      <div className="flex flex-col items-center space-y-4">
-        <div className="relative h-64 w-64 overflow-hidden rounded-lg bg-white p-2">
-          <Image
-            src="/qr-code.png"
-            alt="QR Code PIX"
-            width={240}
-            height={240}
-            className="h-full w-full"
-          />
+      <div className="flex flex-col items-center space-y-3">
+        <div className="relative h-52 w-52 overflow-hidden rounded-2xl border bg-white p-3 shadow-sm">
+          <Image src="/qr-code.png" alt="Instant Pay QR Code" width={200} height={200} className="h-full w-full" />
         </div>
         <div className="text-center">
-          <p className="text-sm font-medium">Escaneie o QR Code com o aplicativo do seu banco</p>
-          <p className="text-xs text-muted-foreground">O pagamento será confirmado automaticamente</p>
+          <p className="text-sm font-semibold text-slate-900">Scan QR code with your banking or wallet app</p>
+          <p className="text-xs text-slate-500">Order confirmation happens automatically within seconds</p>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Ou copie o código PIX:</p>
-        <div className="flex items-center space-x-2">
-          <div className="relative flex-1">
-            <div className="overflow-hidden rounded-md border bg-muted px-3 py-2">
-              <p className="truncate text-sm">{pixCode}</p>
-            </div>
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Or Copy Payment Code</p>
+        <div className="flex items-center gap-2">
+          <div className="flex-1 overflow-hidden rounded-lg border bg-slate-50 px-3 py-2">
+            <p className="truncate text-xs font-mono text-slate-700">{paymentCode}</p>
           </div>
-          <Button variant="outline" size="sm" onClick={handleCopyCode}>
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span className="ml-2">{copied ? "Copiado" : "Copiar"}</span>
+          <Button type="button" variant="outline" size="sm" onClick={handleCopyCode}>
+            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            <span className="ml-1.5">{copied ? "Copied" : "Copy"}</span>
           </Button>
         </div>
-      </div>
-
-      <div className="rounded-lg border bg-muted/50 p-4">
-        <h4 className="font-medium">Instruções:</h4>
-        <ol className="ml-4 mt-2 space-y-2 text-sm">
-          <li>Abra o aplicativo do seu banco</li>
-          <li>Escolha a opção de pagamento via PIX</li>
-          <li>Escaneie o QR Code ou cole o código PIX</li>
-          <li>Confirme as informações e finalize o pagamento</li>
-          <li>O status do seu pedido será atualizado automaticamente após a confirmação</li>
-        </ol>
       </div>
     </div>
   )

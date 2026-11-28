@@ -1,19 +1,41 @@
 "use client"
-import { Suspense, useState } from "react"
+
+import type React from "react"
+import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { notFound } from "next/navigation"
-import { ChevronRight, Star, Truck, Clock, Shield, Heart } from "lucide-react"
+import {
+  ChevronRight,
+  Star,
+  Truck,
+  ShieldCheck,
+  Heart,
+  Store,
+  BadgeCheck,
+  MessageCircle,
+  RotateCcw,
+  CheckCircle2,
+  Clock,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { ProductQuantity } from "@/components/product/product-quantity"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { ProductGallery } from "@/components/product/product-gallery"
+import { ProductQuantityInline } from "@/components/product/product-quantity-inline"
 import { AddToCartButton } from "@/components/product/add-to-cart-button"
 import { RelatedProducts } from "@/components/product/related-products"
-import { getProductBySlug } from "@/lib/products"
+import { useWishlist } from "@/components/wishlist/wishlist-provider"
+import { useSupportChat } from "@/components/support/support-chat-provider"
+import { useToast } from "@/components/ui/use-toast"
+import { getProductBySlug } from "@/lib/data/products"
+import { getVendorById } from "@/lib/data/vendors"
+import type { ProductReview } from "@/lib/types"
+import { cn, formatCurrency } from "@/lib/utils"
 
 interface ProductPageProps {
   params: {
@@ -23,345 +45,461 @@ interface ProductPageProps {
 
 export default function ProductPage({ params }: ProductPageProps) {
   const product = getProductBySlug(params.slug)
-  const [quantity,setQuantity]=useState(0)
+  const { toggleWishlist, isWishlisted } = useWishlist()
+  const { openVendorChat } = useSupportChat()
+  const { toast } = useToast()
+
+  const [quantity, setQuantity] = useState(1)
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {}
+    product?.variants?.forEach((v) => {
+      if (v.options[0]) initial[v.label] = v.options[0]
+    })
+    return initial
+  })
+
+  const [reviews, setReviews] = useState<ProductReview[]>(
+    product?.reviews || [
+      {
+        id: "default-r1",
+        author: "Sarah Jenkins",
+        rating: 5,
+        date: "2026-10-18",
+        comment: "Super fast delivery and authentic packaging. Very happy with the quality!",
+        verifiedPurchase: true,
+      },
+      {
+        id: "default-r2",
+        author: "Marcus Chen",
+        rating: 4,
+        date: "2026-09-29",
+        comment: "Works exactly as described. Responsive seller and smooth checkout experience.",
+        verifiedPurchase: true,
+      },
+    ]
+  )
+  const [reviewAuthor, setReviewAuthor] = useState("")
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState("")
+
   if (!product) {
     notFound()
   }
 
+  const vendor = getVendorById(product.vendorId)
+  const wishlisted = isWishlisted(product.id)
+  const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
+  const originalPrice =
+    product.comparePrice && product.comparePrice > effectivePrice
+      ? product.comparePrice
+      : product.isOnSale && product.salePrice
+        ? product.price
+        : undefined
+  const selectedVariantSummary = Object.entries(selectedOptions)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" / ")
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!reviewAuthor.trim() || !reviewComment.trim()) return
+    const newReview: ProductReview = {
+      id: `rev-${Date.now()}`,
+      author: reviewAuthor.trim(),
+      rating: reviewRating,
+      date: new Date().toISOString().split("T")[0],
+      comment: reviewComment.trim(),
+      verifiedPurchase: true,
+    }
+    setReviews((prev) => [newReview, ...prev])
+    setReviewAuthor("")
+    setReviewComment("")
+    toast({ title: "Review posted!", description: "Thank you for sharing your feedback." })
+  }
+
   return (
-    <main className="flex-1">
-      <div className="container py-8">
-        <nav className="flex items-center text-sm mb-6">
-          <Link href="/" className="text-muted-foreground hover:text-foreground">
-            Home
-          </Link>
-          <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
-          <Link href="/products" className="text-muted-foreground hover:text-foreground">
-            Products
-          </Link>
-          <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
-          <Link
-            href={`/categorias/${product.category.toLowerCase()}`}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            {product.category}
-          </Link>
-          <ChevronRight className="h-4 w-4 mx-2 text-muted-foreground" />
-          <span className="font-medium">{product.name}</span>
-        </nav>
+    <div className="container py-8">
+      {/* Breadcrumb */}
+      <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+        <Link href="/" className="hover:text-emerald-600">
+          Home
+        </Link>
+        <ChevronRight className="h-4 w-4" />
+        <Link href="/products" className="hover:text-emerald-600">
+          Products
+        </Link>
+        <ChevronRight className="h-4 w-4" />
+        <Link href={`/products?category=${product.categorySlug}`} className="hover:text-emerald-600">
+          {product.category}
+        </Link>
+        <ChevronRight className="h-4 w-4" />
+        <span className="font-medium text-slate-900">{product.name}</span>
+      </nav>
 
-        {/* Product Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          {/* Product Gallery */}
-          <div>
+      {/* Main Product Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-14">
+        {/* Gallery */}
+        <div className="lg:col-span-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
             <ProductGallery images={product.images} name={product.name} />
-          </div>
-
-          {/* Product Info */}
-          <div className="space-y-6">
-            <div>
-              {product.isNew && (
-                <Badge className="mb-2" variant="secondary">
-                  New
-                </Badge>
-              )}
-              <h1 className="text-2xl md:text-3xl font-bold">{product.name}</h1>
-              <div className="flex items-center mt-2">
-                <div className="flex items-center">
-                  {Array(5)
-                    .fill(null)
-                    .map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-4 w-4 ${
-                          i < Math.floor(product.rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
-                        }`}
-                      />
-                    ))}
-                  <span className="ml-2 text-sm text-muted-foreground">{product.rating} (42 reviews)</span>
-                </div>
-                <Separator orientation="vertical" className="mx-4 h-4" />
-                <span className="text-sm text-muted-foreground">Product ID: {product.id}</span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-3xl font-bold">${product.price.toFixed(2)}</div>
-              <div className="text-sm text-muted-foreground">
-                Up to 10 installments of ${(product.price / 10).toFixed(2)} with no interest
-              </div>
-              <div className="flex items-center text-sm text-green-600">
-                <span className="font-medium">5% discount</span> on Credit Card
-              </div>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-4">
-              <h3 className="font-medium">Quantity</h3>
-              <ProductQuantity max={10} setSingleProductQuantity={setQuantity}/>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <AddToCartButton product={product} className="flex-1" />
-              <Link href={`/singlecheckout?product=${product.id}?quantity=${quantity}`} className="flex-1">
-                <Button className="w-full" variant="default">
-                  Buy Now
-                </Button>
-              </Link>
-              <Button variant="outline" size="icon">
-                <Heart className="h-5 w-5" />
-                <span className="sr-only">Add to Favorites</span>
-              </Button>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <Truck className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Shipping</h4>
-                  <p className="text-sm text-muted-foreground">Free shipping on orders over $199.00</p>
-                  <Link href="#" className="text-sm text-primary hover:underline">
-                    Calculate shipping
-                  </Link>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Availability</h4>
-                  <p className="text-sm text-muted-foreground">In stock - delivery within 2 business days</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Shield className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Warranty</h4>
-                  <p className="text-sm text-muted-foreground">7 days for returns and 12 months warranty</p>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
-        <Tabs defaultValue="description" className="mb-12">
-          <TabsList className="w-full justify-start border-b rounded-none h-auto p-0">
-            <TabsTrigger
-              value="description"
-              className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
-            >
-              Description
-            </TabsTrigger>
-            <TabsTrigger
-              value="specifications"
-              className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
-            >
-              Specifications
-            </TabsTrigger>
-            <TabsTrigger
-              value="reviews"
-              className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary py-3"
-            >
-              Reviews (42)
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="description" className="pt-6">
-            <div className="prose max-w-none">
-              <p>
-                This is a premium quality product that combines functionality with elegant design. Crafted with
-                attention to detail and built to last, it delivers exceptional performance and reliability for everyday
-                use.
-              </p>
-              <p>
-                Whether you're a professional or a casual user, this product offers versatility and ease of use.
-                Experience the difference that quality makes with our carefully selected materials and expert
-                craftsmanship.
-              </p>
-              <h3>Features</h3>
-              <ul>
-                <li>High quality and durability</li>
-                <li>Modern and elegant design</li>
-                <li>Easy to use and clean</li>
-                <li>Compatible with various devices</li>
-                <li>12 months manufacturer warranty</li>
+        {/* Info & Purchase Actions */}
+        <div className="lg:col-span-6 space-y-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              {product.isNew && (
+                <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">New Arrival</Badge>
+              )}
+              {originalPrice && (
+                <Badge className="bg-rose-600 text-white hover:bg-rose-600">
+                  Save {Math.round(((originalPrice - effectivePrice) / originalPrice) * 100)}%
+                </Badge>
+              )}
+              <Badge variant="outline" className="text-slate-600">
+                SKU: {product.sku}
+              </Badge>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{product.name}</h1>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-3 text-sm">
+              <div className="flex items-center gap-1">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`h-4 w-4 ${
+                      i < Math.floor(product.rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"
+                    }`}
+                  />
+                ))}
+                <span className="ml-1 font-semibold text-slate-900">{product.rating}</span>
+                <span className="text-slate-500">({product.reviewCount} reviews)</span>
+              </div>
+              <Separator orientation="vertical" className="h-4" />
+              <span className={product.stock > 0 ? "font-medium text-emerald-600" : "font-medium text-rose-600"}>
+                {product.stock > 0 ? `In Stock (${product.stock} available)` : "Out of Stock"}
+              </span>
+            </div>
+          </div>
+
+          {/* Price Block */}
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-1.5">
+            <div className="flex items-baseline gap-3">
+              <span className="text-3xl font-extrabold text-slate-900">{formatCurrency(effectivePrice)}</span>
+              {originalPrice && (
+                <span className="text-base text-slate-400 line-through">{formatCurrency(originalPrice)}</span>
+              )}
+            </div>
+            <p className="text-xs text-slate-500">
+              Or 4 interest-free payments of <strong>{formatCurrency(effectivePrice / 4)}</strong> • Extra 5% off with
+              Instant Pay
+            </p>
+          </div>
+
+          <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
+
+          {/* Variants */}
+          {product.variants && product.variants.length > 0 && (
+            <div className="space-y-4">
+              {product.variants.map((variant) => (
+                <div key={variant.label} className="space-y-2">
+                  <div className="text-sm font-semibold text-slate-800">
+                    {variant.label}: <span className="font-normal text-slate-600">{selectedOptions[variant.label]}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {variant.options.map((opt) => {
+                      const active = selectedOptions[variant.label] === opt
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setSelectedOptions((prev) => ({ ...prev, [variant.label]: opt }))}
+                          className={cn(
+                            "rounded-xl border px-3.5 py-2 text-xs font-semibold transition",
+                            active
+                              ? "border-emerald-600 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                          )}
+                        >
+                          {opt}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Quantity + CTA Buttons */}
+          <div className="space-y-4 pt-1">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-semibold text-slate-800">Quantity</span>
+              <ProductQuantityInline
+                quantity={quantity}
+                onQuantityChange={setQuantity}
+                max={Math.min(10, Math.max(1, product.stock))}
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <AddToCartButton
+                product={product}
+                quantity={quantity}
+                selectedVariant={selectedVariantSummary || undefined}
+                className="flex-1 h-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+              />
+              <Button
+                asChild
+                size="lg"
+                variant="secondary"
+                disabled={product.stock <= 0}
+                className="flex-1 h-12 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-semibold"
+              >
+                <Link
+                  href={`/checkout?buyNow=${product.id}&qty=${quantity}${
+                    selectedVariantSummary ? `&variant=${encodeURIComponent(selectedVariantSummary)}` : ""
+                  }`}
+                >
+                  Buy Now
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => {
+                  const added = toggleWishlist(product.id)
+                  toast({
+                    title: added ? "Saved to wishlist" : "Removed from wishlist",
+                    description: product.name,
+                  })
+                }}
+                className={cn("h-12 w-12 shrink-0 rounded-xl", wishlisted && "border-rose-200 bg-rose-50 text-rose-600")}
+              >
+                <Heart className={cn("h-5 w-5", wishlisted && "fill-rose-500")} />
+                <span className="sr-only">Toggle Wishlist</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Verified Multi-Vendor Seller Card */}
+          {vendor && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border bg-slate-50">
+                    <Image src={vendor.logo} alt={vendor.name} fill className="object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={`/vendors/${vendor.slug}`}
+                        className="truncate text-sm font-bold text-slate-900 hover:text-emerald-600"
+                      >
+                        {vendor.name}
+                      </Link>
+                      {vendor.verified && <BadgeCheck className="h-4 w-4 text-emerald-600 shrink-0" />}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-0.5 font-medium text-slate-700">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {vendor.rating}
+                      </span>
+                      <span>•</span>
+                      <span>{vendor.shipOnTimeRate}% On-time shipping</span>
+                      <span>•</span>
+                      <span>Replies {vendor.responseTime.toLowerCase()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openVendorChat(vendor, product.name)}
+                  className="flex-1 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Chat with Seller
+                </Button>
+                <Button asChild size="sm" variant="ghost" className="flex-1 gap-1.5 text-slate-700">
+                  <Link href={`/vendors/${vendor.slug}`}>
+                    <Store className="h-4 w-4" />
+                    Visit Store
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Buyer Guarantees */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white p-3">
+              <Truck className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span className="text-slate-600">Free shipping over $99</span>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white p-3">
+              <RotateCcw className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span className="text-slate-600">30-day easy returns</span>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white p-3">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span className="text-slate-600">Buyer Protection</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Product Tabs: Details, Specs, Reviews */}
+      <Tabs defaultValue="features" className="mb-14">
+        <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto gap-6">
+          <TabsTrigger
+            value="features"
+            className="rounded-none border-b-2 border-transparent px-1 py-3 font-semibold data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent data-[state=active]:text-emerald-700 data-[state=active]:shadow-none"
+          >
+            Overview & Highlights
+          </TabsTrigger>
+          <TabsTrigger
+            value="specifications"
+            className="rounded-none border-b-2 border-transparent px-1 py-3 font-semibold data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent data-[state=active]:text-emerald-700 data-[state=active]:shadow-none"
+          >
+            Specifications
+          </TabsTrigger>
+          <TabsTrigger
+            value="reviews"
+            className="rounded-none border-b-2 border-transparent px-1 py-3 font-semibold data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent data-[state=active]:text-emerald-700 data-[state=active]:shadow-none"
+          >
+            Customer Reviews ({reviews.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="features" className="pt-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-5">
+            <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 mb-3">Key Features</h3>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {product.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
               </ul>
             </div>
-          </TabsContent>
-          <TabsContent value="specifications" className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-medium mb-4">Technical Information</h3>
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Brand</div>
-                    <div>BrazilMart</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Model</div>
-                    <div>XYZ-2023</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Dimensions</div>
-                    <div>10 x 15 x 5 cm</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Weight</div>
-                    <div>0.5 kg</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 py-2 border-b">
-                    <div className="text-muted-foreground">Color</div>
-                    <div>Black</div>
-                  </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="specifications" className="pt-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 text-sm">
+              {[
+                ["Brand", product.brand],
+                ["Sold & Fulfilled By", vendor?.name || "Verified Seller"],
+                ["SKU", product.sku],
+                ["Category", product.category],
+                ["Weight", `${product.weight} kg`],
+                [
+                  "Dimensions",
+                  `${product.dimensions.width} × ${product.dimensions.height} × ${product.dimensions.length} cm`,
+                ],
+                ["Return Policy", vendor?.returnPolicy || "30-day hassle-free returns"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between border-b border-slate-100 py-2.5">
+                  <span className="text-slate-500">{label}</span>
+                  <span className="font-medium text-slate-900 text-right">{value}</span>
                 </div>
-              </div>
-              <div>
-                <h3 className="font-medium mb-4">Package Contents</h3>
-                <ul className="list-disc pl-5 space-y-2">
-                  <li>1x Main Product</li>
-                  <li>1x Instruction Manual</li>
-                  <li>1x Warranty Certificate</li>
-                  <li>1x Power Cable</li>
-                </ul>
-              </div>
+              ))}
             </div>
-          </TabsContent>
-          <TabsContent value="reviews" className="pt-6">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-medium">Customer Reviews</h3>
-                  <div className="flex items-center mt-1">
-                    <div className="flex">
-                      {Array(5)
-                        .fill(null)
-                        .map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-5 w-5 ${
-                              i < Math.floor(product.rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
-                            }`}
-                          />
-                        ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="reviews" className="pt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-4">
+              {reviews.map((rev) => (
+                <div key={rev.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-sm text-slate-900">{rev.author}</span>
+                      {rev.verifiedPurchase && (
+                        <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 text-[10px]">
+                          Verified Buyer
+                        </Badge>
+                      )}
                     </div>
-                    <span className="ml-2 text-muted-foreground">
-                      {product.rating} out of 5 ({42} reviews)
+                    <span className="text-xs text-slate-400 flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {rev.date}
                     </span>
                   </div>
-                </div>
-                <Button>Write a Review</Button>
-              </div>
-
-              <Separator />
-
-              {/* Sample Reviews */}
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="font-medium">Maria Silva</div>
-                      <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">04/12/2023</div>
-                    </div>
-                    <div className="flex">
-                      {Array(5)
-                        .fill(null)
-                        .map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${i < 5 ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`}
-                          />
-                        ))}
-                    </div>
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-3.5 w-3.5 ${
+                          i < rev.rating ? "fill-amber-400 text-amber-400" : "text-slate-300"
+                        }`}
+                      />
+                    ))}
                   </div>
-                  <p className="text-sm">
-                    Excellent product! Exceeded my expectations. Fast delivery and well packaged. Highly recommend to
-                    everyone.
-                  </p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{rev.comment}</p>
                 </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="font-medium">John Santos</div>
-                      <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">03/28/2023</div>
-                    </div>
-                    <div className="flex">
-                      {Array(5)
-                        .fill(null)
-                        .map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${i < 4 ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`}
-                          />
-                        ))}
-                    </div>
-                  </div>
-                  <p className="text-sm">Good product, but took a while to arrive. Quality is good and met my needs.</p>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="font-medium">Ana Oliveira</div>
-                      <Separator orientation="vertical" className="mx-2 h-4" />
-                      <div className="text-sm text-muted-foreground">03/15/2023</div>
-                    </div>
-                    <div className="flex">
-                      {Array(5)
-                        .fill(null)
-                        .map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${i < 5 ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`}
-                          />
-                        ))}
-                    </div>
-                  </div>
-                  <p className="text-sm">
-                    Simply perfect! Already bought a second one. Impeccable quality and fair price.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-center mt-6">
-                <Button variant="outline">View More Reviews</Button>
-              </div>
+              ))}
             </div>
-          </TabsContent>
-        </Tabs>
 
-        {/* Related Products */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">Related Products</h2>
-          <Suspense fallback={<RelatedProductsSkeleton />}>
-            <RelatedProducts categoryId={product.category} currentProductId={product.id} />
-          </Suspense>
-        </section>
-      </div>
-    </main>
-  )
-}
-
-function RelatedProductsSkeleton() {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-      {Array(5)
-        .fill(null)
-        .map((_, i) => (
-          <div key={i} className="space-y-3">
-            <Skeleton className="h-48 w-full rounded-lg" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-1/2" />
+            <form
+              onSubmit={handleReviewSubmit}
+              className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-4 h-fit"
+            >
+              <h3 className="font-bold text-slate-900">Write a Review</h3>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Your Name</label>
+                <Input
+                  value={reviewAuthor}
+                  onChange={(e) => setReviewAuthor(e.target.value)}
+                  placeholder="Alex Morgan"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Rating</label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} type="button" onClick={() => setReviewRating(n)}>
+                      <Star
+                        className={`h-5 w-5 ${n <= reviewRating ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Review</label>
+                <Textarea
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Share your experience with this product and vendor..."
+                  rows={3}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
+                Submit Review
+              </Button>
+            </form>
           </div>
-        ))}
+        </TabsContent>
+      </Tabs>
+
+      {/* Related Products */}
+      <section>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-6">You May Also Like</h2>
+        <RelatedProducts categoryId={product.categorySlug} currentProductId={product.id} />
+      </section>
     </div>
   )
 }

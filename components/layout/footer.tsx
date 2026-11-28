@@ -1,176 +1,160 @@
-import Link from "next/link"
-import Image from "next/image"
-import { Facebook, Instagram, Twitter, Youtube, MapPin, Phone, Mail, CreditCard } from "lucide-react"
+"use client"
 
+import Link from "next/link"
+import {
+  ShieldCheck,
+  Lock,
+  Headphones,
+  CreditCard,
+  Mail,
+  Phone,
+  MapPin,
+  Store,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Logo } from "@/components/ui/Logo"
+import { useSupportChat } from "@/components/support/support-chat-provider"
 
 export default function Footer() {
+  const { openPlatformSupport } = useSupportChat()
+
   return (
-    <footer className="bg-muted/40 border-t">
-      <div className="container py-10">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-          <div className="space-y-4">
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
+      <div className="container py-12">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Brand & Trust */}
+          <div className="lg:col-span-2 space-y-4">
             <Link href="/">
-              <Logo width={120} height={40} />
+              <Logo showTagline inverted />
             </Link>
-            <p className="text-sm text-muted-foreground">
-              Your complete online store for Korean products in Brazil. Find the best products at the best prices.
+            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
+              A modern multi-vendor marketplace connecting you with verified independent brands and official stores —
+              backed by 100% Buyer Protection, fast fulfillment, and 24/7 live customer care.
             </p>
-            <div className="flex space-x-3">
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Facebook className="h-4 w-4" />
-                <span className="sr-only">Facebook</span>
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Instagram className="h-4 w-4" />
-                <span className="sr-only">Instagram</span>
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Twitter className="h-4 w-4" />
-                <span className="sr-only">Twitter</span>
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <Youtube className="h-4 w-4" />
-                <span className="sr-only">YouTube</span>
-              </Button>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs font-medium text-emerald-400">
+                <ShieldCheck className="h-3.5 w-3.5" /> Buyer Protection
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-300">
+                <Lock className="h-3.5 w-3.5 text-emerald-400" /> 256-Bit SSL
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-300">
+                <Store className="h-3.5 w-3.5 text-emerald-400" /> Verified Sellers
+              </span>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">Categories</h3>
-            <ul className="space-y-2 text-sm">
+          {/* Shop */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-white">Marketplace</h3>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/fashion" className="text-muted-foreground hover:text-foreground">
-                  Fashion
+                <Link href="/products" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  All Products
                 </Link>
               </li>
               <li>
-                <Link href="/home" className="text-muted-foreground hover:text-foreground">
-                  Home
+                <Link href="/flash-sale" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Flash Deals
                 </Link>
               </li>
               <li>
-                <Link href="/electronics" className="text-muted-foreground hover:text-foreground">
+                <Link href="/vendors" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Verified Vendors
+                </Link>
+              </li>
+              <li>
+                <Link href="/products?category=electronics" className="text-slate-400 hover:text-emerald-400 transition-colors">
                   Electronics
                 </Link>
               </li>
               <li>
-                <Link href="/stationery" className="text-muted-foreground hover:text-foreground">
-                  Stationery
+                <Link href="/products?category=fashion" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Fashion & Apparel
                 </Link>
               </li>
               <li>
-                <Link href="/kids" className="text-muted-foreground hover:text-foreground">
-                  Kids
-                </Link>
-              </li>
-              <li>
-                <Link href="/sports-wellness" className="text-muted-foreground hover:text-foreground">
-                  Sports & Wellness
+                <Link href="/products?category=home-living" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Home & Living
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">Information</h3>
-            <ul className="space-y-2 text-sm">
+          {/* Customer Account */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-white">Customer Care</h3>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/about" className="text-muted-foreground hover:text-foreground">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy-policy" className="text-muted-foreground hover:text-foreground">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms-of-use" className="text-muted-foreground hover:text-foreground">
-                  Terms of Use
-                </Link>
-              </li>
-              <li>
-                <Link href="/return-policy" className="text-muted-foreground hover:text-foreground">
-                  Return Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="text-muted-foreground hover:text-foreground">
-                  Frequently Asked Questions
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">My Account</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/account" className="text-muted-foreground hover:text-foreground">
+                <Link href="/account" className="text-slate-400 hover:text-emerald-400 transition-colors">
                   My Account
                 </Link>
               </li>
               <li>
-                <Link href="/orders" className="text-muted-foreground hover:text-foreground">
-                  My Orders
+                <Link href="/orders" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  My Orders & Tracking
                 </Link>
               </li>
               <li>
-                <Link href="/favorites" className="text-muted-foreground hover:text-foreground">
-                  Wishlist
+                <Link href="/wishlist" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Saved Wishlist
                 </Link>
               </li>
               <li>
-                <Link href="/cart" className="text-muted-foreground hover:text-foreground">
-                  Cart
+                <Link href="/cart" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Shopping Cart
                 </Link>
               </li>
               <li>
-                <Link href="/tracking" className="text-muted-foreground hover:text-foreground">
-                  Track Order
+                <Link href="/support" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  Help Center & Returns
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">Contact</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start">
-                <MapPin className="mr-2 h-4 w-4 mt-0.5 text-muted-foreground" />
-                <span className="text-muted-foreground">Av. Paulista, 1000, São Paulo - SP, 01310-100</span>
+          {/* 24/7 Support */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-white">Need Help?</h3>
+            <ul className="space-y-2.5 text-sm text-slate-400">
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
+                <span>support@emart-marketplace.com</span>
               </li>
-              <li className="flex items-center">
-                <Phone className="mr-2 h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">(11) 3000-1000</span>
+              <li className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
+                <span>+1 (800) 555-0199</span>
               </li>
-              <li className="flex items-center">
-                <Mail className="mr-2 h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">cac@mimoskorea.com.br</span>
+              <li className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                <span>500 Commerce Way, Austin, TX</span>
               </li>
             </ul>
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Payment Methods</h4>
-              <div className="flex flex-wrap gap-2">
-                <CreditCard className="h-6 w-6 text-muted-foreground" />
-                <Image src="/placeholder.svg?key=xho2l" alt="Pix" width={24} height={24} className="rounded-md" />
-                <Image
-                  src="/placeholder.svg?key=z5xyp"
-                  alt="Bank Transfer"
-                  width={24}
-                  height={24}
-                  className="rounded-md"
-                />
-              </div>
-            </div>
+            <Button
+              type="button"
+              onClick={() => openPlatformSupport()}
+              className="mt-2 w-full bg-emerald-600 text-white hover:bg-emerald-500 gap-2"
+              size="sm"
+            >
+              <Headphones className="h-4 w-4" />
+              Start Live Support Chat
+            </Button>
+          </div>
+        </div>
+
+        <Separator className="my-8 bg-slate-800" />
+
+        <div className="flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} E-Mart Multi-Vendor Marketplace. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 text-slate-400">
+              <CreditCard className="h-4 w-4 text-emerald-500" />
+              Visa • Mastercard • Instant Pay • Bank Transfer
+            </span>
           </div>
         </div>
       </div>
-
-      <Separator />
     </footer>
   )
 }

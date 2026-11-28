@@ -1,69 +1,32 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { GeistSans } from "geist/font/sans"
 import { Toaster } from "@/components/ui/toaster"
 import { cn } from "@/lib/utils"
 import { ThemeProvider } from "@/components/theme-provider"
 import { CartProvider } from "@/components/cart/cart-provider"
 import { AuthProvider } from "@/components/auth/auth-provider"
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider"
+import { SupportChatProvider } from "@/components/support/support-chat-provider"
+import { SupportChatWidget } from "@/components/support/support-chat-widget"
 import Header from "@/components/layout/header"
 import Footer from "@/components/layout/footer"
 
 import "./globals.css"
 
-const fontSans = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-})
-
 export const metadata: Metadata = {
-  title: "E-Mart - Your Online Marketplace",
+  title: "E-Mart — Trusted Multi-Vendor Online Marketplace",
   description:
-    "E-Mart is your go-to online marketplace for electronics, fashion, and lifestyle products. Fast shipping and secure checkout.",
-  authors: [{ name: "E-Mart Team" }],
+    "Shop verified multi-vendor brands across electronics, fashion, home & living, beauty, and wellness with Buyer Protection, fast delivery, and 24/7 live support.",
   keywords: [
     "ecommerce",
-    "online store",
-    "shopping",
+    "multi-vendor marketplace",
+    "online shopping",
     "electronics",
     "fashion",
-    "lifestyle",
     "home",
+    "verified sellers",
   ],
-  viewport: "width=device-width, initial-scale=1.0",
-  generator: "E-Mart Platform v1",
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  openGraph: {
-    title: "E-Mart - Your Online Marketplace",
-    description:
-      "Shop electronics, fashion, and lifestyle products at E-Mart. Enjoy fast shipping and secure checkout.",
-    url: "https://www.e-mart.com",
-    siteName: "E-Mart",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "E-Mart Online Store",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "E-Mart - Your Online Marketplace",
-    description:
-      "Shop electronics, fashion, and lifestyle products at E-Mart. Enjoy fast shipping and secure checkout.",
-    creator: "@emart_store",
-    images: ["/og-image.png"],
-  },
 }
 
 export default function RootLayout({
@@ -73,23 +36,23 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(
-          "min-h-screen bg-background font-sans antialiased text-gray-900",
-          fontSans.variable
-        )}
-      >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+      <body className={cn("min-h-screen bg-slate-50/40 font-sans antialiased text-slate-900", GeistSans.variable, GeistSans.className)}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AuthProvider>
             <CartProvider>
-              <div className="relative flex min-h-screen flex-col">
-                <Header />
-                <main role="main" className="flex-1">
-                  {children}
-                </main>
-                <Footer />
-              </div>
-              <Toaster />
+              <WishlistProvider>
+                <SupportChatProvider>
+                  <div className="relative flex min-h-screen flex-col">
+                    <Header />
+                    <main role="main" className="flex-1">
+                      {children}
+                    </main>
+                    <Footer />
+                  </div>
+                  <SupportChatWidget />
+                  <Toaster />
+                </SupportChatProvider>
+              </WishlistProvider>
             </CartProvider>
           </AuthProvider>
         </ThemeProvider>

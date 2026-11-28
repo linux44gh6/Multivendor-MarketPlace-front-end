@@ -1,10 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import type React from "react"
+import { Suspense, useMemo, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { ChevronLeft, CreditCard, Landmark, QrCode } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
+import {
+  ChevronLeft,
+  CreditCard,
+  Landmark,
+  QrCode,
+  Banknote,
+  ShieldCheck,
+  Lock,
+  Store,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,210 +24,433 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/use-toast"
 import { useCart } from "@/components/cart/use-cart"
-import { formatCurrency } from "@/lib/utils"
-import { AddressForm } from "@/components/checkout/address-form"
+import { useAuth } from "@/components/auth/auth-provider"
 import { CreditCardForm } from "@/components/checkout/credit-card-form"
 import { PixPayment } from "@/components/checkout/pix-payment"
 import { BoletoPayment } from "@/components/checkout/boleto-payment"
+import { getProductById } from "@/lib/data/products"
+import { getVendorById } from "@/lib/data/vendors"
+import { marketplaceApi } from "@/lib/api"
+import type { CartItem, VendorCartGroup } from "@/lib/types"
+import { formatCurrency } from "@/lib/utils"
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { toast } = useToast()
-  const { items, cartTotal, clearCart } = useCart()
-  const [isProcessing, setIsProcessing] = useState(false)
+  const { user } = useAuth()
+  const { items: cartItems, discountAmount, clearCart, saveOrder } = useCart()
+
+  const buyNowId = searchParams.get("buyNow")
+  const buyNowQty = Math.max(1, Number(searchParams.get("qty") || 1))
+  const buyNowVariant = searchParams.get("variant") || undefined
+
+  const checkoutItems = useMemo<CartItem[]>(() => {
+    if (buyNowId) {
+      const product = getProductById(buyNowId)
+      if (product) {
+        const vendor = getVendorById(product.vendorId)
+        const price = product.isOnSale && product.salePrice ? product.salePrice : product.price
+        return [
+          {
+            id: `${product.id}-buynow`,
+            productId: product.id,
+            name: product.name,
+            price,
+            quantity: buyNowQty,
+            image: product.images[0],
+            slug: product.slug,
+            vendorId: product.vendorId,
+            vendorName: vendor?.name || "Verified Seller",
+            vendorSlug: vendor?.slug || "",
+            selectedVariant: buyNowVariant,
+          },
+        ]
+      }
+    }
+    return cartItems
+  }, [buyNowId, buyNowQty, buyNowVariant, cartItems])
+
+  const groupedByVendor = useMemo<VendorCartGroup[]>(() => {
+    const map = new Map<string, VendorCartGroup>()
+    for (const item of checkoutItems) {
+      const existing = map.get(item.vendorId)
+      if (existing) {
+        existing.items.push(item)
+        existing.subtotal += item.price * item.quantity
+      } else {
+        map.set(item.vendorId, {
+          vendorId: item.vendorId,
+          vendorName: item.vendorName,
+          vendorSlug: item.vendorSlug,
+          items: [item],
+          subtotal: item.price * item.quantity,
+        })
+      }
+    }
+    return Array.from(map.values())
+  }, [checkoutItems])
+
+  const [fullName, setFullName] = useState(user?.name || "")
+  const [email, setEmail] = useState(user?.email || "")
+  const [phone, setPhone] = useState(user?.phone || "")
+  const [street, setStreet] = useState("")
+  const [city, setCity] = useState("")
+  const [stateRegion, setStateRegion] = useState("")
+  const [postalCode, setPostalCode] = useState("")
+  const [country, setCountry] = useState("United States")
+
+  const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard")
   const [paymentMethod, setPaymentMethod] = useState("credit-card")
-  const [shippingMethod, setShippingMethod] = useState("standard")
+  const [isProcessing, setIsProcessing] = useState(false)
 
-  const shippingCost = shippingMethod === "express" ? 25.9 : 15.9
-  const totalWithShipping = cartTotal + shippingCost
+  const subtotal = checkoutItems.reduce((s, i) => s + i.price * i.quantity, 0)
+  const appliedDiscount = buyNowId ? 0 : discountAmount
+  const shippingCost =
+    shippingMethod === "express" ? 14.99 * groupedByVendor.length : subtotal >= 99 ? 0 : 6.99 * groupedByVendor.length
+  const instantPaySavings = paymentMethod === "instant-pay" ? Number(((subtotal + shippingCost - appliedDiscount) * 0.05).toFixed(2)) : 0
+  const grandTotal = Math.max(0, subtotal + shippingCost - appliedDiscount - instantPaySavings)
 
-  const handleSubmitOrder = async () => {
-    setIsProcessing(true)
-
-    // Simulate API call to process order
-    setTimeout(() => {
-      setIsProcessing(false)
-      clearCart()
-
+  const handleSubmitOrder = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!fullName.trim() || !email.trim() || !street.trim() || !city.trim()) {
       toast({
-        title: "Order placed successfully!",
-        description: "You'll receive an email with your order details.",
+        title: "Missing required details",
+        description: "Please complete your contact and shipping address fields.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setIsProcessing(true)
+    try {
+      const order = await marketplaceApi.createMultiVendorOrder({
+        items: checkoutItems,
+        address: {
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          street: street.trim(),
+          city: city.trim(),
+          state: stateRegion.trim(),
+          postalCode: postalCode.trim(),
+          country: country.trim(),
+        },
+        paymentMethod,
+        shippingMethod,
+        discount: appliedDiscount + instantPaySavings,
       })
 
-      router.push("/checkout/confirmation")
-    }, 2000)
+      saveOrder(order)
+      if (!buyNowId) clearCart()
+
+      toast({
+        title: "Order confirmed!",
+        description: `Order ${order.id} has been sent to ${order.vendorOrders.length} verified seller(s).`,
+      })
+      router.push(`/confirmation?orderId=${order.id}`)
+    } catch {
+      toast({
+        title: "Checkout failed",
+        description: "Please try again or contact our 24/7 support chat.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
-  if (items.length === 0) {
-    router.push("/cart")
-    return null
+  if (checkoutItems.length === 0) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="text-2xl font-bold text-slate-900">Your cart is empty</h1>
+        <p className="mt-2 text-sm text-slate-500">Add items to your cart before checking out.</p>
+        <Button asChild className="mt-5 bg-emerald-600 text-white hover:bg-emerald-700">
+          <Link href="/products">Shop Marketplace</Link>
+        </Button>
+      </div>
+    )
   }
 
   return (
     <div className="container py-8">
-      <div className="flex items-center mb-6">
-        <Button variant="ghost" size="sm" asChild className="mr-4">
-          <Link href="/cart">
-            <ChevronLeft className="mr-1 h-4 w-4" />
-            Back to cart
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-bold">Checkout</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/cart">
+              <ChevronLeft className="mr-1 h-4 w-4" />
+              Back to Cart
+            </Link>
+          </Button>
+          <h1 className="text-2xl font-bold text-slate-900">Secure Multi-Vendor Checkout</h1>
+        </div>
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <Lock className="h-3.5 w-3.5" />
+          256-Bit SSL Encrypted
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          {/* Customer Information */}
-          <div className="bg-white rounded-lg border shadow-sm p-6">
-            <h2 className="text-lg font-bold mb-4">Personal Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" placeholder="Your full name" />
+      <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Forms */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Contact Info */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">1. Contact Information</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="fullName">Full Name *</Label>
+                <Input
+                  id="fullName"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Alex Morgan"
+                  required
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="your@email.com" />
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Email Address *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="alex@example.com"
+                  required
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="cpf">CPF</Label>
-                <Input id="cpf" placeholder="000.000.000-00" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" placeholder="(00) 00000-0000" />
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="phone">Phone Number (for delivery updates)</Label>
+                <Input
+                  id="phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+1 (555) 234-5678"
+                />
               </div>
             </div>
           </div>
 
           {/* Shipping Address */}
-          <div className="bg-white rounded-lg border shadow-sm p-6">
-            <h2 className="text-lg font-bold mb-4">Shipping Address</h2>
-            <AddressForm />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">2. Shipping Address</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="street">Street Address & Apt *</Label>
+                <Input
+                  id="street"
+                  value={street}
+                  onChange={(e) => setStreet(e.target.value)}
+                  placeholder="742 Evergreen Terrace, Apt 4B"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="city">City *</Label>
+                <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Austin" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="state">State / Province *</Label>
+                <Input
+                  id="state"
+                  value={stateRegion}
+                  onChange={(e) => setStateRegion(e.target.value)}
+                  placeholder="TX"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="postalCode">ZIP / Postal Code *</Label>
+                <Input
+                  id="postalCode"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  placeholder="78701"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="country">Country</Label>
+                <Input id="country" value={country} onChange={(e) => setCountry(e.target.value)} />
+              </div>
+            </div>
           </div>
 
-          {/* Shipping Method */}
-          <div className="bg-white rounded-lg border shadow-sm p-6">
-            <h2 className="text-lg font-bold mb-4">Shipping Method</h2>
-            <RadioGroup value={shippingMethod} onValueChange={setShippingMethod} className="space-y-3">
-              <div className="flex items-center justify-between space-x-2 border p-4 rounded-md">
-                <div className="flex items-center space-x-2">
+          {/* Delivery Method */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">3. Delivery Speed</h2>
+            <RadioGroup
+              value={shippingMethod}
+              onValueChange={(v) => setShippingMethod(v as "standard" | "express")}
+              className="space-y-3"
+            >
+              <label
+                htmlFor="standard"
+                className="flex items-center justify-between rounded-xl border p-4 cursor-pointer hover:bg-slate-50"
+              >
+                <div className="flex items-center gap-3">
                   <RadioGroupItem value="standard" id="standard" />
-                  <Label htmlFor="standard" className="font-normal cursor-pointer">
-                    Standard Delivery (3-5 business days)
-                  </Label>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Standard Tracked Delivery</p>
+                    <p className="text-xs text-slate-500">3–5 business days • Free over $99</p>
+                  </div>
                 </div>
-                <div className="font-medium">{formatCurrency(15.9)}</div>
-              </div>
-              <div className="flex items-center justify-between space-x-2 border p-4 rounded-md">
-                <div className="flex items-center space-x-2">
+                <span className="text-sm font-bold text-emerald-600">
+                  {subtotal >= 99 ? "FREE" : formatCurrency(6.99 * groupedByVendor.length)}
+                </span>
+              </label>
+
+              <label
+                htmlFor="express"
+                className="flex items-center justify-between rounded-xl border p-4 cursor-pointer hover:bg-slate-50"
+              >
+                <div className="flex items-center gap-3">
                   <RadioGroupItem value="express" id="express" />
-                  <Label htmlFor="express" className="font-normal cursor-pointer">
-                    Express Delivery (1-2 business days)
-                  </Label>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Express Priority Courier</p>
+                    <p className="text-xs text-slate-500">1–2 business days per vendor shipment</p>
+                  </div>
                 </div>
-                <div className="font-medium">{formatCurrency(25.9)}</div>
-              </div>
+                <span className="text-sm font-bold text-slate-900">
+                  {formatCurrency(14.99 * groupedByVendor.length)}
+                </span>
+              </label>
             </RadioGroup>
           </div>
 
-          {/* Payment Method */}
-          <div className="bg-white rounded-lg border shadow-sm p-6">
-            <h2 className="text-lg font-bold mb-4">Payment Method</h2>
+          {/* Payment */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">4. Payment Method</h2>
             <Tabs value={paymentMethod} onValueChange={setPaymentMethod}>
-              <TabsList className="grid grid-cols-3 mb-6">
-                <TabsTrigger value="credit-card" className="flex items-center">
-                  <CreditCard className="mr-2 h-4 w-4" />
-                  Card
+              <TabsList className="grid grid-cols-2 sm:grid-cols-4 h-auto gap-1 p-1 mb-5">
+                <TabsTrigger value="credit-card" className="gap-1.5 py-2 text-xs">
+                  <CreditCard className="h-4 w-4" /> Card
                 </TabsTrigger>
-                <TabsTrigger value="pix" className="flex items-center">
-                  <QrCode className="mr-2 h-4 w-4" />
-                  Pix
+                <TabsTrigger value="instant-pay" className="gap-1.5 py-2 text-xs">
+                  <QrCode className="h-4 w-4" /> Instant Pay (-5%)
                 </TabsTrigger>
-                <TabsTrigger value="boleto" className="flex items-center">
-                  <Landmark className="mr-2 h-4 w-4" />
-                  Bank Transfer
+                <TabsTrigger value="bank-transfer" className="gap-1.5 py-2 text-xs">
+                  <Landmark className="h-4 w-4" /> Bank Transfer
+                </TabsTrigger>
+                <TabsTrigger value="cod" className="gap-1.5 py-2 text-xs">
+                  <Banknote className="h-4 w-4" /> Cash on Delivery
                 </TabsTrigger>
               </TabsList>
+
               <TabsContent value="credit-card">
-                <CreditCardForm />
+                <CreditCardForm amount={grandTotal} />
               </TabsContent>
-              <TabsContent value="pix">
-                <PixPayment amount={totalWithShipping} />
+              <TabsContent value="instant-pay">
+                <PixPayment amount={grandTotal} />
               </TabsContent>
-              <TabsContent value="boleto">
-                <BoletoPayment amount={totalWithShipping} />
+              <TabsContent value="bank-transfer">
+                <BoletoPayment amount={grandTotal} />
+              </TabsContent>
+              <TabsContent value="cod">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900">
+                  Pay securely in cash or by mobile card reader when your parcel arrives at your doorstep. Available on
+                  all verified vendor shipments.
+                </div>
               </TabsContent>
             </Tabs>
           </div>
         </div>
 
+        {/* Right: Multi-Vendor Shipment Summary */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-lg border shadow-sm p-4 space-y-4 sticky top-4">
-            <h2 className="font-bold text-lg">Order Summary</h2>
-            <Separator />
+          <div className="sticky top-28 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-5">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Order Summary</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Fulfilled across {groupedByVendor.length}{" "}
+                {groupedByVendor.length === 1 ? "verified store" : "verified stores"}
+              </p>
+            </div>
 
-            <div className="max-h-80 overflow-y-auto space-y-4 pr-2">
-              {items.map((item) => (
-                <div key={item.id} className="flex space-x-4">
-                  <div className="relative h-16 w-16 rounded-md overflow-hidden border flex-shrink-0">
-                    <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+            <div className="max-h-80 overflow-y-auto space-y-4 pr-1">
+              {groupedByVendor.map((group) => (
+                <div key={group.vendorId} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                    <Store className="h-3.5 w-3.5 text-emerald-600" />
+                    {group.vendorName}
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-medium text-sm">{item.name}</h3>
-                    <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
-                    <p className="text-sm font-medium">{formatCurrency(item.price * item.quantity)}</p>
-                  </div>
+                  {group.items.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3">
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-white">
+                        <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="truncate text-xs font-semibold text-slate-900">{item.name}</p>
+                        <p className="text-[11px] text-slate-500">Qty: {item.quantity}</p>
+                      </div>
+                      <span className="text-xs font-bold text-slate-900">
+                        {formatCurrency(item.price * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
 
             <Separator />
 
-            <div className="space-y-2">
+            <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatCurrency(cartTotal)}</span>
+                <span className="text-slate-500">Subtotal</span>
+                <span className="font-medium">{formatCurrency(subtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Shipping</span>
-                <span>{formatCurrency(shippingCost)}</span>
+                <span className="text-slate-500">Shipping</span>
+                <span className="font-medium text-emerald-600">
+                  {shippingCost === 0 ? "FREE" : formatCurrency(shippingCost)}
+                </span>
               </div>
-              {paymentMethod === "pix" && (
-                <div className="flex justify-between text-green-600">
-                  <span>Pix Discount (5%)</span>
-                  <span>-{formatCurrency(totalWithShipping * 0.05)}</span>
+              {appliedDiscount > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>Promo Discount</span>
+                  <span>-{formatCurrency(appliedDiscount)}</span>
+                </div>
+              )}
+              {instantPaySavings > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>Instant Pay Discount (5%)</span>
+                  <span>-{formatCurrency(instantPaySavings)}</span>
                 </div>
               )}
             </div>
 
             <Separator />
 
-            <div className="flex justify-between font-bold text-lg">
+            <div className="flex justify-between text-lg font-extrabold text-slate-900">
               <span>Total</span>
-              <span>
-                {paymentMethod === "pix" ? formatCurrency(totalWithShipping * 0.95) : formatCurrency(totalWithShipping)}
-              </span>
+              <span>{formatCurrency(grandTotal)}</span>
             </div>
 
-            <Button onClick={handleSubmitOrder} className="w-full" size="lg" disabled={isProcessing}>
-              {isProcessing ? "Processing..." : "Place Order"}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isProcessing}
+              className="w-full h-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+            >
+              {isProcessing ? "Confirming Multi-Vendor Order..." : `Pay ${formatCurrency(grandTotal)}`}
             </Button>
 
-            <p className="text-xs text-center text-muted-foreground">
-              By placing your order, you agree to our{" "}
-              <Link href="/terms" className="underline">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="underline">
-                Privacy Policy
-              </Link>
-              .
-            </p>
+            <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-3 text-xs text-emerald-800">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>
+                100% Buyer Protection: Funds are safeguarded until each vendor confirms shipment.
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      </form>
     </div>
+  )
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<div className="container py-12 text-sm text-slate-500">Loading secure checkout...</div>}>
+      <CheckoutContent />
+    </Suspense>
   )
 }

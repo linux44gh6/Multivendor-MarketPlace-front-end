@@ -1,62 +1,70 @@
 "use client"
 
 import { useState } from "react"
-import { ShoppingCart } from "lucide-react"
-
+import { ShoppingCart, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/use-toast"
 import { useCart } from "@/components/cart/use-cart"
-
-interface Product {
-  id: string
-  name: string
-  price: number
-  slug: string
-  image?: string
-}
+import { getVendorById } from "@/lib/data/vendors"
+import type { Product } from "@/lib/types"
 
 interface AddToCartButtonProps {
   product: Product
   quantity?: number
+  selectedVariant?: string
   className?: string
 }
 
-export function AddToCartButton({ product, quantity = 1, className }: AddToCartButtonProps) {
+export function AddToCartButton({ product, quantity = 1, selectedVariant, className }: AddToCartButtonProps) {
   const { addItem } = useCart()
   const { toast } = useToast()
-  const [isAdding, setIsAdding] = useState(false)
+  const [justAdded, setJustAdded] = useState(false)
+
+  const vendor = getVendorById(product.vendorId)
+  const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
 
   const handleAddToCart = () => {
-    setIsAdding(true)
+    if (product.stock <= 0) return
+    const cartKey = selectedVariant ? `${product.id}::${selectedVariant}` : product.id
 
-    // Simulate a small delay for better UX
-    setTimeout(() => {
-      addItem({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        quantity: quantity,
-        slug: product.slug,
-        image: product.image,
-      })
+    addItem({
+      id: cartKey,
+      productId: product.id,
+      name: product.name,
+      price: effectivePrice,
+      quantity: Math.max(1, quantity),
+      slug: product.slug,
+      image: product.images[0],
+      vendorId: product.vendorId,
+      vendorName: vendor?.name || "Verified Seller",
+      vendorSlug: vendor?.slug || "",
+      selectedVariant,
+    })
 
-      setIsAdding(false)
-
-      toast({
-        title: "Product added",
-        description: `${product.name} was added to your cart.`,
-      })
-    }, 500)
+    setJustAdded(true)
+    toast({
+      title: "Added to cart",
+      description: `${quantity} × ${product.name} added to your shopping cart.`,
+    })
+    setTimeout(() => setJustAdded(false), 1200)
   }
 
   return (
-    <Button onClick={handleAddToCart} disabled={isAdding} className={className} size="lg">
-      {isAdding ? (
-        "Adding..."
+    <Button
+      onClick={handleAddToCart}
+      disabled={product.stock <= 0}
+      className={className}
+      size="lg"
+    >
+      {justAdded ? (
+        <>
+          <Check className="mr-2 h-5 w-5" />
+          Added to Cart
+        </>
       ) : (
         <>
           <ShoppingCart className="mr-2 h-5 w-5" />
-          Add to Cart
+          {product.stock <= 0 ? "Out of Stock" : "Add to Cart"}
         </>
       )}
     </Button>

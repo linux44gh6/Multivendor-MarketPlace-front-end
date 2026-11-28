@@ -1,5 +1,5 @@
 import { ProductCard } from "@/components/product/product-card"
-import { getRelatedProducts } from "@/lib/products"
+import { getRelatedProducts } from "@/lib/data/products"
 
 interface RelatedProductsProps {
   categoryId: string
@@ -7,15 +7,13 @@ interface RelatedProductsProps {
 }
 
 export function RelatedProducts({ categoryId, currentProductId }: RelatedProductsProps) {
-  const products = getRelatedProducts(categoryId, currentProductId, 5)
+  const related = getRelatedProducts(categoryId, currentProductId, 4)
 
-  if (products.length === 0) {
-    return <div className="text-center py-8 text-muted-foreground">Nenhum produto relacionado encontrado.</div>
-  }
+  if (related.length === 0) return null
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-      {products.map((product) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {related.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
     </div>

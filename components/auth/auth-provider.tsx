@@ -1,21 +1,15 @@
 "use client"
 
 import type React from "react"
-
-import { createContext, useEffect, useState } from "react"
-
-interface User {
-  id: string
-  name: string
-  email: string
-  role: "user" | "admin"
-}
+import { createContext, useContext, useEffect, useState } from "react"
+import type { User } from "@/lib/types"
 
 interface AuthContextType {
   user: User | null
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
+  updateProfile: (updates: Partial<Pick<User, "name" | "phone">>) => void
   logout: () => void
   isAuthenticated: boolean
 }
@@ -25,72 +19,79 @@ export const AuthContext = createContext<AuthContextType>({
   isLoading: true,
   login: async () => {},
   register: async () => {},
+  updateProfile: () => {},
   logout: () => {},
   isAuthenticated: false,
 })
+
+const STORAGE_KEY = "emart_customer_user"
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Check if user is logged in on mount
   useEffect(() => {
-    const storedUser = localStorage.getItem("user")
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser))
-      } catch (error) {
-        console.error("Failed to parse user from localStorage:", error)
-        localStorage.removeItem("user")
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY)
+      if (stored) {
+        setUser(JSON.parse(stored))
       }
+    } catch {
+      localStorage.removeItem(STORAGE_KEY)
+    } finally {
+      setIsLoading(false)
     }
-    setIsLoading(false)
   }, [])
 
-  // Mock login function
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, _password: string) => {
     setIsLoading(true)
+    await new Promise((r) => setTimeout(r, 450))
+    const displayName = email.split("@")[0].replace(/[._-]/g, " ")
+    const formattedName = displayName
+      .split(" ")
+      .filter(Boolean)
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(" ")
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    // Mock user data
-    const mockUser: User = {
-      id: "user-1",
-      name: "Usuário Teste",
+    const customer: User = {
+      id: `cust-${Date.now()}`,
+      name: formattedName || "Valued Customer",
       email,
-      role: email.includes("admin") ? "admin" : "user",
+      role: "customer",
+      createdAt: new Date().toISOString(),
     }
-
-    setUser(mockUser)
-    localStorage.setItem("user", JSON.stringify(mockUser))
+    setUser(customer)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customer))
     setIsLoading(false)
   }
 
-  // Mock register function
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (name: string, email: string, _password: string) => {
     setIsLoading(true)
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    // Mock user data
-    const mockUser: User = {
-      id: "user-" + Date.now(),
-      name,
-      email,
-      role: "user",
+    await new Promise((r) => setTimeout(r, 450))
+    const customer: User = {
+      id: `cust-${Date.now()}`,
+      name: name.trim(),
+      email: email.trim(),
+      role: "customer",
+      createdAt: new Date().toISOString(),
     }
-
-    setUser(mockUser)
-    localStorage.setItem("user", JSON.stringify(mockUser))
+    setUser(customer)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customer))
     setIsLoading(false)
   }
 
-  // Logout function
+  const updateProfile = (updates: Partial<Pick<User, "name" | "phone">>) => {
+    setUser((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, ...updates }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      return next
+    })
+  }
+
   const logout = () => {
     setUser(null)
-    localStorage.removeItem("user")
+    localStorage.removeItem(STORAGE_KEY)
   }
 
   return (
@@ -100,11 +101,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         login,
         register,
+        updateProfile,
         logout,
-        isAuthenticated: !!user,
+        isAuthenticated: Boolean(user),
       }}
     >
       {children}
     </AuthContext.Provider>
   )
+}
+
+export function useAuth() {
+  return useContext(AuthContext)
 }

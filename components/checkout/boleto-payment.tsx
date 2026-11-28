@@ -1,9 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
 import { Copy, Check, Printer } from "lucide-react"
-import { useState } from "react"
-
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
 
@@ -13,87 +12,68 @@ interface BoletoPaymentProps {
 
 export function BoletoPayment({ amount }: BoletoPaymentProps) {
   const [copied, setCopied] = useState(false)
-  const boletoCode = "34191.79001 01043.510047 91020.150008 9 87770026000"
+  const referenceCode = "EMART-WIRE-34191-79001-01043-510047-91020"
   const dueDate = new Date()
   dueDate.setDate(dueDate.getDate() + 3)
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(boletoCode)
+    navigator.clipboard.writeText(referenceCode)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-lg border bg-muted/50 p-4">
+    <div className="space-y-5">
+      <div className="rounded-xl border bg-slate-50 p-4 flex items-center justify-between">
+        <div>
+          <p className="text-xs font-medium text-slate-500">Amount Due</p>
+          <p className="text-2xl font-extrabold text-slate-900">{formatCurrency(amount)}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs font-medium text-slate-500">Payment Due Date</p>
+          <p className="text-sm font-bold text-slate-900">
+            {dueDate.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Transfer Reference Code</p>
+        <div className="flex items-center gap-2">
+          <div className="flex-1 overflow-hidden rounded-lg border bg-slate-50 px-3 py-2">
+            <p className="truncate text-xs font-mono text-slate-700">{referenceCode}</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={handleCopyCode}>
+            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            <span className="ml-1.5">{copied ? "Copied" : "Copy"}</span>
+          </Button>
+        </div>
+      </div>
+
+      <div className="rounded-xl border p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Total a pagar:</p>
-            <p className="text-2xl font-bold">{formatCurrency(amount)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-medium">Data de vencimento:</p>
-            <p className="text-lg font-bold">
-              {dueDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Código do boleto:</p>
-        <div className="flex items-center space-x-2">
-          <div className="relative flex-1">
-            <div className="overflow-hidden rounded-md border bg-muted px-3 py-2">
-              <p className="truncate text-sm font-mono">{boletoCode}</p>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" onClick={handleCopyCode}>
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span className="ml-2">{copied ? "Copiado" : "Copiar"}</span>
-          </Button>
-        </div>
-      </div>
-
-      <div className="rounded-lg border p-4">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Image src="/generic-barcode.png" alt="Código de barras" width={120} height={40} className="h-10" />
+          <div className="flex items-center gap-3">
+            <Image src="/generic-barcode.png" alt="Payment Barcode" width={110} height={36} className="h-9 w-auto" />
             <div>
-              <p className="text-sm font-medium">Boleto Bancário</p>
-              <p className="text-xs text-muted-foreground">Vencimento em 3 dias úteis</p>
+              <p className="text-sm font-semibold text-slate-900">Bank Transfer Invoice</p>
+              <p className="text-xs text-slate-500">Clears within 1–2 business days</p>
             </div>
           </div>
-          <Button variant="outline" size="sm">
-            <Printer className="mr-2 h-4 w-4" />
-            Imprimir
+          <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer className="mr-1.5 h-4 w-4" />
+            Print
           </Button>
         </div>
-        <div className="space-y-1 text-sm">
+        <div className="space-y-1 text-xs text-slate-600 border-t pt-3">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Beneficiário:</span>
-            <span>BrazilMart Comércio Eletrônico LTDA</span>
+            <span>Beneficiary:</span>
+            <span className="font-semibold text-slate-900">E-Mart Marketplace Holdings LLC</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">CNPJ:</span>
-            <span>12.345.678/0001-90</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Valor:</span>
-            <span>{formatCurrency(amount)}</span>
+            <span>Total Due:</span>
+            <span className="font-semibold text-slate-900">{formatCurrency(amount)}</span>
           </div>
         </div>
-      </div>
-
-      <div className="rounded-lg border bg-muted/50 p-4">
-        <h4 className="font-medium">Instruções:</h4>
-        <ol className="ml-4 mt-2 space-y-2 text-sm">
-          <li>O boleto vence em 3 dias úteis</li>
-          <li>Após o pagamento, a compensação pode levar até 3 dias úteis</li>
-          <li>O pedido será processado após a confirmação do pagamento</li>
-          <li>Você receberá um e-mail quando o pagamento for confirmado</li>
-          <li>Não pague após a data de vencimento. Gere um novo boleto</li>
-        </ol>
       </div>
     </div>
   )
