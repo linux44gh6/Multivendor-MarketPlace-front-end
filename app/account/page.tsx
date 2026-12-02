@@ -3,7 +3,7 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
-import { User, Package, Heart, Headphones, LogOut, ShieldCheck } from "lucide-react"
+import { User, Package, Heart, Headphones, LogOut, ShieldCheck, Activity } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,6 +13,7 @@ import { useWishlist } from "@/components/wishlist/wishlist-provider"
 import { useSupportChat } from "@/components/support/support-chat-provider"
 import { useToast } from "@/components/ui/use-toast"
 import { AuthDialog } from "@/components/auth/auth-dialog"
+import { PasswordResetSection } from "@/components/auth/password-reset-section"
 
 export default function AccountPage() {
   const { user, isAuthenticated, updateProfile, logout } = useAuth()
@@ -58,9 +59,16 @@ export default function AccountPage() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">My Account</h1>
           <p className="text-sm text-slate-500">Signed in as {user.email}</p>
         </div>
-        <Button variant="outline" onClick={logout} className="gap-2 text-rose-600 hover:text-rose-700">
-          <LogOut className="h-4 w-4" /> Sign Out
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild className="bg-emerald-600 text-white hover:bg-emerald-700 gap-2">
+            <Link href="/activity">
+              <Activity className="h-4 w-4" /> View Activity Center
+            </Link>
+          </Button>
+          <Button variant="outline" onClick={logout} className="gap-2 text-rose-600 hover:text-rose-700">
+            <LogOut className="h-4 w-4" /> Sign Out
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -91,34 +99,38 @@ export default function AccountPage() {
         </button>
       </div>
 
-      <form onSubmit={handleSave} className="max-w-xl rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Profile Details</h2>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-            <ShieldCheck className="h-4 w-4" /> Verified Customer
-          </span>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="acc-name">Full Name</Label>
-          <Input id="acc-name" defaultValue={user.name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="acc-email">Email Address</Label>
-          <Input id="acc-email" value={user.email} disabled className="bg-slate-50" />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="acc-phone">Phone Number</Label>
-          <Input
-            id="acc-phone"
-            defaultValue={user.phone || ""}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+1 (555) 234-5678"
-          />
-        </div>
-        <Button type="submit" className="bg-emerald-600 text-white hover:bg-emerald-700">
-          Save Changes
-        </Button>
-      </form>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <form onSubmit={handleSave} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">Profile Details</h2>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+              <ShieldCheck className="h-4 w-4" /> Verified Customer
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="acc-name">Full Name</Label>
+            <Input id="acc-name" defaultValue={user.name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="acc-email">Email Address</Label>
+            <Input id="acc-email" value={user.email} disabled className="bg-slate-50" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="acc-phone">Phone Number</Label>
+            <Input
+              id="acc-phone"
+              defaultValue={user.phone || ""}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+1 (555) 234-5678"
+            />
+          </div>
+          <Button type="submit" className="bg-emerald-600 text-white hover:bg-emerald-700">
+            Save Changes
+          </Button>
+        </form>
+
+        <PasswordResetSection />
+      </div>
     </div>
   )
 }

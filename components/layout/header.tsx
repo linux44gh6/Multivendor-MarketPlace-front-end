@@ -18,6 +18,7 @@ import {
   LogOut,
   ChevronDown,
   Truck,
+  Activity,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -84,6 +85,10 @@ export default function Header() {
               <Store className="h-3.5 w-3.5 text-emerald-400" />
               Verified Vendors
             </Link>
+            <Link href="/activity" className="hidden sm:inline-flex items-center gap-1 hover:text-white transition-colors">
+              <Activity className="h-3.5 w-3.5 text-emerald-400" />
+              My Activity
+            </Link>
             <Link href="/orders" className="hidden sm:inline hover:text-white transition-colors">
               Track Order
             </Link>
@@ -127,6 +132,7 @@ export default function Header() {
                     { label: "Home & Living", href: "/products?category=home-living" },
                     { label: "Beauty & Care", href: "/products?category=beauty-care" },
                     { label: "Sports & Wellness", href: "/products?category=sports-wellness" },
+                    { label: "My Activity", href: "/activity" },
                     { label: "My Orders", href: "/orders" },
                     { label: "Wishlist", href: "/wishlist" },
                     { label: "Help Center", href: "/support" },
@@ -190,6 +196,11 @@ export default function Header() {
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/activity" className="cursor-pointer">
+                      <Activity className="mr-2 h-4 w-4 text-emerald-600" /> My Activity
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/account" className="cursor-pointer">
                       <User className="mr-2 h-4 w-4" /> My Account

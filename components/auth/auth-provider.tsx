@@ -10,6 +10,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
   updateProfile: (updates: Partial<Pick<User, "name" | "phone">>) => void
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
+  requestPasswordReset: (email: string) => Promise<void>
   logout: () => void
   isAuthenticated: boolean
 }
@@ -20,6 +22,8 @@ export const AuthContext = createContext<AuthContextType>({
   login: async () => {},
   register: async () => {},
   updateProfile: () => {},
+  changePassword: async () => {},
+  requestPasswordReset: async () => {},
   logout: () => {},
   isAuthenticated: false,
 })
@@ -89,6 +93,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
   }
 
+  const changePassword = async (_currentPassword: string, _newPassword: string) => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")
+    if (apiBase) {
+      const res = await fetch(`${apiBase}/auth/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user?.email, currentPassword: _currentPassword, newPassword: _newPassword }),
+      })
+      if (!res.ok) throw new Error("Failed to update password")
+      return
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  }
+
+  const requestPasswordReset = async (email: string) => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")
+    if (apiBase) {
+      const res = await fetch(`${apiBase}/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      if (!res.ok) throw new Error("Failed to send password reset email")
+      return
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  }
+
   const logout = () => {
     setUser(null)
     localStorage.removeItem(STORAGE_KEY)
@@ -102,6 +134,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         updateProfile,
+        changePassword,
+        requestPasswordReset,
         logout,
         isAuthenticated: Boolean(user),
       }}

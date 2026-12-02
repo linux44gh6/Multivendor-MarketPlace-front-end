@@ -87,6 +87,11 @@ export default function Footer() {
             <h3 className="text-sm font-semibold text-white">Customer Care</h3>
             <ul className="space-y-2.5 text-sm">
               <li>
+                <Link href="/activity" className="text-slate-400 hover:text-emerald-400 transition-colors">
+                  My Activity Dashboard
+                </Link>
+              </li>
+              <li>
                 <Link href="/account" className="text-slate-400 hover:text-emerald-400 transition-colors">
                   My Account
                 </Link>
