@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/use-toast"
 import { useCart } from "@/components/cart/use-cart"
 import { useAuth } from "@/components/auth/auth-provider"
+import { useNotifications } from "@/components/notifications/notification-provider"
 import { CreditCardForm } from "@/components/checkout/credit-card-form"
 import { PixPayment } from "@/components/checkout/pix-payment"
 import { BoletoPayment } from "@/components/checkout/boleto-payment"
@@ -39,6 +40,7 @@ function CheckoutContent() {
   const searchParams = useSearchParams()
   const { toast } = useToast()
   const { user } = useAuth()
+  const { addNotification } = useNotifications()
   const { items: cartItems, discountAmount, clearCart, saveOrder } = useCart()
 
   const buyNowId = searchParams.get("buyNow")
@@ -143,6 +145,13 @@ function CheckoutContent() {
 
       saveOrder(order)
       if (!buyNowId) clearCart()
+
+      addNotification({
+        type: "order",
+        title: `Order ${order.id} confirmed!`,
+        message: `Your order of ${formatCurrency(order.total)} was routed to ${order.vendorOrders.length} verified store(s).`,
+        href: "/orders",
+      })
 
       toast({
         title: "Order confirmed!",

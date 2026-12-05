@@ -20,6 +20,7 @@ import {
   UserCheck,
   Headphones,
   KeyRound,
+  Bell,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { useCart } from "@/components/cart/use-cart"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
 import { useSupportChat } from "@/components/support/support-chat-provider"
+import { useNotifications } from "@/components/notifications/notification-provider"
 import { ProductCard } from "@/components/product/product-card"
 import { EmptyState } from "@/components/common/empty-state"
 import { AuthDialog } from "@/components/auth/auth-dialog"
@@ -55,6 +57,7 @@ export default function UserActivityPage() {
   const { orders, items: cartItems, cartTotal } = useCart()
   const { wishlistIds } = useWishlist()
   const { threads, openPlatformSupport, setActiveThreadId, setIsOpen } = useSupportChat()
+  const { notifications, unreadCount, markAllAsRead } = useNotifications()
 
   const [authOpen, setAuthOpen] = useState(false)
   const [timelineFilter, setTimelineFilter] = useState<"all" | "order" | "chat" | "wishlist" | "cart">("all")
@@ -208,10 +211,10 @@ export default function UserActivityPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 py-8">
+    <div className="min-h-screen bg-gradient-to-b from-slate-100/70 via-white to-teal-50/40 py-8">
       <div className="container space-y-8">
         {/* Hero Banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-7 sm:p-10 text-white shadow-xl">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-teal-950 to-indigo-950 p-7 sm:p-10 text-white shadow-xl">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-16 bottom-0 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
 
@@ -260,6 +263,40 @@ export default function UserActivityPage() {
             </div>
           </div>
         </section>
+
+        {/* Live Logged-in Notification Banner */}
+        {isAuthenticated && notifications.length > 0 && (
+          <section className="rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50/80 via-white to-teal-50/80 p-4 sm:p-5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+                  <Bell className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-slate-900">{notifications[0].title}</h2>
+                    {unreadCount > 0 && (
+                      <Badge className="bg-indigo-600 text-white hover:bg-indigo-600 text-[10px]">
+                        {unreadCount} unread
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-600 mt-0.5">{notifications[0].message}</p>
+                </div>
+              </div>
+              {unreadCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={markAllAsRead}
+                  className="shrink-0 border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs"
+                >
+                  Mark all read
+                </Button>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Color-Coded Summary Stats */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">

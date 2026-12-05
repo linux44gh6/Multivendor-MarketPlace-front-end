@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { CartProvider } from "@/components/cart/cart-provider"
 import { AuthProvider } from "@/components/auth/auth-provider"
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider"
+import { NotificationProvider } from "@/components/notifications/notification-provider"
 import { SupportChatProvider } from "@/components/support/support-chat-provider"
 import { SupportChatWidget } from "@/components/support/support-chat-widget"
 import Header from "@/components/layout/header"
@@ -39,21 +40,23 @@ export default function RootLayout({
       <body className={cn("min-h-screen bg-slate-50/40 font-sans antialiased text-slate-900", GeistSans.variable, GeistSans.className)}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                <SupportChatProvider>
-                  <div className="relative flex min-h-screen flex-col">
-                    <Header />
-                    <main role="main" className="flex-1">
-                      {children}
-                    </main>
-                    <Footer />
-                  </div>
-                  <SupportChatWidget />
-                  <Toaster />
-                </SupportChatProvider>
-              </WishlistProvider>
-            </CartProvider>
+            <NotificationProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <SupportChatProvider>
+                    <div className="relative flex min-h-screen flex-col">
+                      <Header />
+                      <main role="main" className="flex-1">
+                        {children}
+                      </main>
+                      <Footer />
+                    </div>
+                    <SupportChatWidget />
+                    <Toaster />
+                  </SupportChatProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </NotificationProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

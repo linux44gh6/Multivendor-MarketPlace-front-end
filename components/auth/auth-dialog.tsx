@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/components/auth/auth-provider"
+import { useNotifications } from "@/components/notifications/notification-provider"
 import { useToast } from "@/components/ui/use-toast"
 
 interface AuthDialogProps {
@@ -18,6 +19,7 @@ interface AuthDialogProps {
 
 export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   const { login, register, requestPasswordReset } = useAuth()
+  const { addNotification } = useNotifications()
   const { toast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [mode, setMode] = useState<"auth" | "forgot">("auth")
@@ -45,9 +47,15 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     setIsSubmitting(true)
     try {
       await login(loginEmail, loginPassword)
+      addNotification({
+        type: "security",
+        title: "New sign-in detected",
+        message: `You signed in as ${loginEmail}. Visit Activity Center to review your account.`,
+        href: "/activity",
+      })
       toast({
         title: "Welcome back!",
-        description: "You are now signed in to your E-Mart account.",
+        description: "You are now signed in. Check your notifications bell for updates.",
       })
       handleOpenChange(false)
     } finally {

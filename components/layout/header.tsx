@@ -41,6 +41,7 @@ import { useSupportChat } from "@/components/support/support-chat-provider"
 import { MegaMenu } from "@/components/mega-menu"
 import { Logo } from "@/components/ui/Logo"
 import { AuthDialog } from "@/components/auth/auth-dialog"
+import { NotificationBell } from "@/components/notifications/notification-bell"
 
 export default function Header() {
   const router = useRouter()
@@ -67,7 +68,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       {/* Top Trust Bar */}
-      <div className="bg-slate-900 text-slate-200 text-xs">
+      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-slate-200 text-xs">
         <div className="container flex h-9 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 font-medium text-emerald-400">
@@ -178,6 +179,9 @@ export default function Header() {
 
           {/* Right User Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Notifications (shown when logged in) */}
+            <NotificationBell />
+
             {/* Account */}
             {isAuthenticated && user ? (
               <DropdownMenu>

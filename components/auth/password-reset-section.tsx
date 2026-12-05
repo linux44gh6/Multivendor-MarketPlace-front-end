@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/components/auth/auth-provider"
+import { useNotifications } from "@/components/notifications/notification-provider"
 import { useToast } from "@/components/ui/use-toast"
 
 function getPasswordStrength(pw: string) {
@@ -26,6 +27,7 @@ function getPasswordStrength(pw: string) {
 
 export function PasswordResetSection() {
   const { user, changePassword, requestPasswordReset } = useAuth()
+  const { addNotification } = useNotifications()
   const { toast } = useToast()
 
   const [currentPassword, setCurrentPassword] = useState("")
@@ -73,6 +75,12 @@ export function PasswordResetSection() {
     setIsUpdating(true)
     try {
       await changePassword(currentPassword, newPassword)
+      addNotification({
+        type: "security",
+        title: "Password updated",
+        message: "Your E-Mart account password was changed successfully.",
+        href: "/account",
+      })
       setCurrentPassword("")
       setNewPassword("")
       setConfirmPassword("")
