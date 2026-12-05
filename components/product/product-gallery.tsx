@@ -30,7 +30,14 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
   return (
     <div className="space-y-4">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-        <Image src={images[currentImage] || "/placeholder.svg"} alt={name} fill className="object-cover" priority />
+        <Image
+          src={images[currentImage] || "/placeholder.svg"}
+          alt={name}
+          fill
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover"
+          priority
+        />
         {images.length > 1 && (
           <>
             <Button
@@ -67,8 +74,9 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
             >
               <Image
                 src={image || "/placeholder.svg"}
-                alt={`${name} - Imagem ${index + 1}`}
+                alt={`${name} - View ${index + 1}`}
                 fill
+                sizes="64px"
                 className="object-cover"
               />
             </button>

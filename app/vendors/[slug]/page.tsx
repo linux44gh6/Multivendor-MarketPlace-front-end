@@ -1,15 +1,14 @@
-"use client"
-
 import Link from "next/link"
 import Image from "next/image"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { BadgeCheck, Star, MapPin, Truck, Clock, RotateCcw, MessageCircle, ChevronLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { BadgeCheck, Star, MapPin, Truck, Clock, RotateCcw, ChevronLeft } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { ProductCard } from "@/components/product/product-card"
-import { useSupportChat } from "@/components/support/support-chat-provider"
-import { getVendorBySlug } from "@/lib/data/vendors"
-import { getProductsByVendor } from "@/lib/data/products"
+import { VendorChatButton } from "@/components/vendor/vendor-chat-button"
+import { getServerProductsByVendor, getServerVendorBySlug, getServerVendors } from "@/lib/server-data"
+
+export const revalidate = 60
 
 interface VendorStorePageProps {
   params: {
@@ -17,15 +16,27 @@ interface VendorStorePageProps {
   }
 }
 
-export default function VendorStorePage({ params }: VendorStorePageProps) {
-  const vendor = getVendorBySlug(params.slug)
-  const { openVendorChat } = useSupportChat()
+export async function generateStaticParams() {
+  const vendors = await getServerVendors()
+  return vendors.map((v) => ({ slug: v.slug }))
+}
 
+export async function generateMetadata({ params }: VendorStorePageProps): Promise<Metadata> {
+  const vendor = await getServerVendorBySlug(params.slug)
+  if (!vendor) return { title: "Store Not Found — E-Mart" }
+  return {
+    title: `${vendor.name} — Verified Store on E-Mart`,
+    description: vendor.description,
+  }
+}
+
+export default async function VendorStorePage({ params }: VendorStorePageProps) {
+  const vendor = await getServerVendorBySlug(params.slug)
   if (!vendor) {
     notFound()
   }
 
-  const vendorProducts = getProductsByVendor(vendor.id)
+  const vendorProducts = await getServerProductsByVendor(vendor.id, vendor.slug)
 
   return (
     <div className="container py-8 space-y-8">
@@ -37,10 +48,16 @@ export default function VendorStorePage({ params }: VendorStorePageProps) {
         Back to all verified vendors
       </Link>
 
-      {/* Vendor Header Card */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
         <div className="relative h-44 sm:h-52 bg-slate-900">
-          <Image src={vendor.banner} alt={vendor.name} fill className="object-cover opacity-80" />
+          <Image
+            src={vendor.banner}
+            alt={vendor.name}
+            fill
+            priority
+            sizes="(max-width: 1360px) 100vw, 1360px"
+            className="object-cover opacity-80"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
         </div>
 
@@ -48,7 +65,7 @@ export default function VendorStorePage({ params }: VendorStorePageProps) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex items-end gap-4">
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-lg">
-                <Image src={vendor.logo} alt={vendor.name} fill className="object-cover" />
+                <Image src={vendor.logo} alt={vendor.name} fill sizes="96px" priority className="object-cover" />
               </div>
               <div className="pb-1">
                 <div className="flex items-center gap-2">
@@ -63,14 +80,7 @@ export default function VendorStorePage({ params }: VendorStorePageProps) {
               </div>
             </div>
 
-            <Button
-              type="button"
-              onClick={() => openVendorChat(vendor)}
-              className="bg-emerald-600 text-white hover:bg-emerald-700 gap-2 h-11 rounded-xl px-5"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Chat with {vendor.name}
-            </Button>
+            <VendorChatButton vendor={{ id: vendor.id, name: vendor.name, slug: vendor.slug }} />
           </div>
 
           <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">{vendor.description}</p>
@@ -107,14 +117,13 @@ export default function VendorStorePage({ params }: VendorStorePageProps) {
         </div>
       </div>
 
-      {/* Vendor Catalog */}
       <div className="space-y-5">
         <h2 className="text-xl font-bold text-slate-900">
           Products from {vendor.name} ({vendorProducts.length})
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {vendorProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {vendorProducts.map((product, idx) => (
+            <ProductCard key={product.id} product={product} priority={idx < 4} />
           ))}
         </div>
       </div>

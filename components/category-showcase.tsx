@@ -44,6 +44,7 @@ export function CategoryShowcase({ title, subtitle, categories }: CategoryShowca
                 src={category.image || "/placeholder.svg"}
                 alt={category.name}
                 fill
+                sizes="(max-width: 640px) 50vw, 25vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent" />

@@ -20,12 +20,18 @@ import { CategoryShowcase } from "@/components/category-showcase"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { ProductCard } from "@/components/product/product-card"
 import { VendorCard } from "@/components/vendor/vendor-card"
-import { CATEGORIES, getFlashSaleProducts } from "@/lib/data/products"
-import { getVendors } from "@/lib/data/vendors"
+import { CATEGORIES } from "@/lib/data/products"
+import { getServerFeaturedProducts, getServerFlashSaleProducts, getServerVendors } from "@/lib/server-data"
 
-export default function Home() {
-  const vendors = getVendors()
-  const flashDeals = getFlashSaleProducts().slice(0, 4)
+export const revalidate = 60
+
+export default async function Home() {
+  const [vendors, flashSaleAll, featuredProducts] = await Promise.all([
+    getServerVendors(),
+    getServerFlashSaleProducts(),
+    getServerFeaturedProducts(8),
+  ])
+  const flashDeals = flashSaleAll.slice(0, 4)
 
   return (
     <div className="flex flex-col">
@@ -104,6 +110,7 @@ export default function Home() {
                     alt="E-Mart Curated Marketplace"
                     fill
                     priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
@@ -245,7 +252,7 @@ export default function Home() {
               <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </div>
-          <FeaturedProducts />
+          <FeaturedProducts products={featuredProducts} />
         </div>
       </section>
 

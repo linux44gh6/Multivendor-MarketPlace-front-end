@@ -16,9 +16,10 @@ import { cn, formatCurrency } from "@/lib/utils"
 
 interface ProductCardProps {
   product: Product
+  priority?: boolean
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { addItem } = useCart()
   const { toggleWishlist, isWishlisted } = useWishlist()
   const { toast } = useToast()
@@ -71,11 +72,13 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg hover:shadow-slate-900/5">
       {/* Image */}
-      <Link href={`/products/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
+      <Link href={`/products/${product.slug}`} prefetch className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
         <Image
           src={product.images[0] || "/placeholder.svg"}
           alt={product.name}
           fill
+          priority={priority}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
 

@@ -22,6 +22,7 @@ interface CartContextType {
   removePromoCode: () => void
   orders: Order[]
   saveOrder: (order: Order) => void
+  isHydrated: boolean
 }
 
 export const CartContext = createContext<CartContextType>({
@@ -40,6 +41,7 @@ export const CartContext = createContext<CartContextType>({
   removePromoCode: () => {},
   orders: [],
   saveOrder: () => {},
+  isHydrated: false,
 })
 
 const CART_STORAGE_KEY = "emart_mv_cart"
@@ -187,6 +189,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removePromoCode,
         orders,
         saveOrder,
+        isHydrated: mounted,
       }}
     >
       {children}

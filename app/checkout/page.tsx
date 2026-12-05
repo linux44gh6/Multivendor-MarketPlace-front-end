@@ -29,6 +29,7 @@ import { useNotifications } from "@/components/notifications/notification-provid
 import { CreditCardForm } from "@/components/checkout/credit-card-form"
 import { PixPayment } from "@/components/checkout/pix-payment"
 import { BoletoPayment } from "@/components/checkout/boleto-payment"
+import CheckoutLoading from "@/app/checkout/loading"
 import { getProductById } from "@/lib/data/products"
 import { getVendorById } from "@/lib/data/vendors"
 import { marketplaceApi } from "@/lib/api"
@@ -41,7 +42,7 @@ function CheckoutContent() {
   const { toast } = useToast()
   const { user } = useAuth()
   const { addNotification } = useNotifications()
-  const { items: cartItems, discountAmount, clearCart, saveOrder } = useCart()
+  const { items: cartItems, discountAmount, clearCart, saveOrder, isHydrated } = useCart()
 
   const buyNowId = searchParams.get("buyNow")
   const buyNowQty = Math.max(1, Number(searchParams.get("qty") || 1))
@@ -167,6 +168,10 @@ function CheckoutContent() {
     } finally {
       setIsProcessing(false)
     }
+  }
+
+  if (!isHydrated && !buyNowId) {
+    return <CheckoutLoading />
   }
 
   if (checkoutItems.length === 0) {
@@ -458,7 +463,7 @@ function CheckoutContent() {
 
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={<div className="container py-12 text-sm text-slate-500">Loading secure checkout...</div>}>
+    <Suspense fallback={<CheckoutLoading />}>
       <CheckoutContent />
     </Suspense>
   )

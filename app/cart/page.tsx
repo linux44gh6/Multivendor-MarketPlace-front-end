@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge"
 import { useCart } from "@/components/cart/use-cart"
 import { useToast } from "@/components/ui/use-toast"
 import { ProductQuantityInline } from "@/components/product/product-quantity-inline"
+import CartLoading from "@/app/cart/loading"
 import { formatCurrency } from "@/lib/utils"
 
 const FREE_SHIPPING_THRESHOLD = 99
@@ -41,6 +42,7 @@ export default function CartPage() {
     discountAmount,
     applyPromoCode,
     removePromoCode,
+    isHydrated,
   } = useCart()
 
   const [couponInput, setCouponInput] = useState("")
@@ -58,6 +60,10 @@ export default function CartPage() {
 
   const finalEstimatedTotal = Math.max(0, cartTotal - discountAmount)
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - cartTotal)
+
+  if (!isHydrated) {
+    return <CartLoading />
+  }
 
   if (items.length === 0) {
     return (

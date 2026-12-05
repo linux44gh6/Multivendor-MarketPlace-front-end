@@ -1,25 +1,18 @@
-"use client"
-
-import { useEffect, useState } from "react"
-import { Flame, Clock, ShieldCheck } from "lucide-react"
+import type { Metadata } from "next"
+import { Flame, ShieldCheck } from "lucide-react"
 import { ProductCard } from "@/components/product/product-card"
-import { getFlashSaleProducts } from "@/lib/data/products"
+import { FlashSaleCountdown } from "@/components/flash-sale/flash-sale-countdown"
+import { getServerFlashSaleProducts } from "@/lib/server-data"
 
-const flashProducts = getFlashSaleProducts()
+export const revalidate = 60
 
-export default function FlashSalePage() {
-  const [secondsLeft, setSecondsLeft] = useState(5 * 3600 + 42 * 60 + 18)
+export const metadata: Metadata = {
+  title: "Flash Deals — E-Mart Marketplace",
+  description: "Limited-time verified vendor markdowns across electronics, fashion, home & beauty.",
+}
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  const hours = String(Math.floor(secondsLeft / 3600)).padStart(2, "0")
-  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0")
-  const secs = String(secondsLeft % 60).padStart(2, "0")
+export default async function FlashSalePage() {
+  const flashProducts = await getServerFlashSaleProducts()
 
   return (
     <div className="container py-10 space-y-8">
@@ -32,19 +25,12 @@ export default function FlashSalePage() {
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Today&apos;s Flash Sale</h1>
             <p className="max-w-xl text-sm sm:text-base text-rose-50">
-              Limited-time markdowns across electronics, fashion, home & beauty — all backed by 30-day Buyer Protection.
+              Limited-time markdowns across electronics, fashion, home &amp; beauty — all backed by 30-day Buyer
+              Protection.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl bg-slate-950/30 px-5 py-4 backdrop-blur-md">
-            <Clock className="h-5 w-5 text-amber-200" />
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-rose-100">Ends In</p>
-              <p className="font-mono text-2xl font-extrabold tracking-wider">
-                {hours}:{mins}:{secs}
-              </p>
-            </div>
-          </div>
+          <FlashSaleCountdown />
         </div>
       </div>
 
@@ -54,8 +40,8 @@ export default function FlashSalePage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {flashProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {flashProducts.map((product, idx) => (
+          <ProductCard key={product.id} product={product} priority={idx < 4} />
         ))}
       </div>
     </div>
