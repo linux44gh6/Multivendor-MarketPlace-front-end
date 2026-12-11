@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { Suspense, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -101,11 +101,27 @@ function CheckoutContent() {
   const [city, setCity] = useState("")
   const [stateRegion, setStateRegion] = useState("")
   const [postalCode, setPostalCode] = useState("")
-  const [country, setCountry] = useState("United States")
+  const [country, setCountry] = useState("Bangladesh")
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard")
-  const [paymentMethod, setPaymentMethod] = useState("credit-card")
+  const [paymentMethod, setPaymentMethod] = useState("sslcommerz")
   const [isProcessing, setIsProcessing] = useState(false)
+
+  const paymentStatusParam = searchParams.get("payment")
+  useEffect(() => {
+    if (paymentStatusParam === "failed") {
+      toast({
+        title: "Payment failed",
+        description: "Your SSLCommerz payment did not complete. Your stock was restored — please try again.",
+        variant: "destructive",
+      })
+    } else if (paymentStatusParam === "cancelled") {
+      toast({
+        title: "Payment cancelled",
+        description: "You cancelled the SSLCommerz checkout. You can try again anytime.",
+      })
+    }
+  }, [paymentStatusParam, toast])
 
   const subtotal = checkoutItems.reduce((s, i) => s + i.price * i.quantity, 0)
   const appliedDiscount = buyNowId ? 0 : discountAmount
@@ -127,18 +143,38 @@ function CheckoutContent() {
 
     setIsProcessing(true)
     try {
+      const addressPayload = {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim() || "01711111111",
+        street: street.trim(),
+        city: city.trim(),
+        state: stateRegion.trim() || city.trim(),
+        postalCode: postalCode.trim() || "1000",
+        country: country.trim() || "Bangladesh",
+      }
+
+      if (paymentMethod === "sslcommerz") {
+        const result = await marketplaceApi.initSslcommerzPayment({
+          items: checkoutItems,
+          address: addressPayload,
+          shippingMethod,
+          discount: appliedDiscount,
+          customerId: user?.id,
+        })
+        saveOrder(result.order)
+        if (!buyNowId) clearCart()
+        toast({
+          title: "Redirecting to SSLCommerz...",
+          description: `Transaction ${result.tranId} initialized. Complete payment securely.`,
+        })
+        window.location.href = result.gatewayUrl
+        return
+      }
+
       const order = await marketplaceApi.createMultiVendorOrder({
         items: checkoutItems,
-        address: {
-          fullName: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          street: street.trim(),
-          city: city.trim(),
-          state: stateRegion.trim(),
-          postalCode: postalCode.trim(),
-          country: country.trim(),
-        },
+        address: addressPayload,
         paymentMethod,
         shippingMethod,
         discount: appliedDiscount + instantPaySavings,
@@ -159,10 +195,13 @@ function CheckoutContent() {
         description: `Order ${order.id} has been sent to ${order.vendorOrders.length} verified seller(s).`,
       })
       router.push(`/confirmation?orderId=${order.id}`)
-    } catch {
+    } catch (err) {
       toast({
         title: "Checkout failed",
-        description: "Please try again or contact our 24/7 support chat.",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Please try again or contact our 24/7 support chat.",
         variant: "destructive",
       })
     } finally {
@@ -335,7 +374,10 @@ function CheckoutContent() {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-slate-900">4. Payment Method</h2>
             <Tabs value={paymentMethod} onValueChange={setPaymentMethod}>
-              <TabsList className="grid grid-cols-2 sm:grid-cols-4 h-auto gap-1 p-1 mb-5">
+              <TabsList className="grid grid-cols-2 sm:grid-cols-5 h-auto gap-1 p-1 mb-5">
+                <TabsTrigger value="sslcommerz" className="gap-1.5 py-2 text-xs font-semibold">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> SSLCommerz
+                </TabsTrigger>
                 <TabsTrigger value="credit-card" className="gap-1.5 py-2 text-xs">
                   <CreditCard className="h-4 w-4" /> Card
                 </TabsTrigger>
@@ -350,6 +392,19 @@ function CheckoutContent() {
                 </TabsTrigger>
               </TabsList>
 
+              <TabsContent value="sslcommerz">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2 text-sm text-emerald-950">
+                  <div className="flex items-center gap-2 font-bold text-emerald-800">
+                    <ShieldCheck className="h-4 w-4" />
+                    Pay Securely via SSLCommerz (BDT)
+                  </div>
+                  <p className="text-xs text-emerald-900/80 leading-relaxed">
+                    Supports <strong>bKash, Nagad, Rocket, Upay, Visa, Mastercard, Amex &amp; Internet Banking</strong>.
+                    You will be redirected to SSLCommerz&apos;s encrypted payment page to complete your order of{" "}
+                    <strong>{formatCurrency(grandTotal)}</strong>.
+                  </p>
+                </div>
+              </TabsContent>
               <TabsContent value="credit-card">
                 <CreditCardForm amount={grandTotal} />
               </TabsContent>

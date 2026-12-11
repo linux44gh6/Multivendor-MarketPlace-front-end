@@ -12,7 +12,7 @@ import {
   getServerVendorById,
 } from "@/lib/server-data"
 
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 interface ProductPageProps {
   params: {

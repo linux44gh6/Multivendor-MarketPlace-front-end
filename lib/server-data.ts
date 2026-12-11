@@ -27,11 +27,18 @@ async function cachedServerFetch<T>(
 ): Promise<T | null> {
   if (!API_BASE_URL) return null
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      next: { revalidate: revalidateSeconds, tags },
-    })
+    const res = await fetch(
+      `${API_BASE_URL}${path}`,
+      revalidateSeconds === 0
+        ? { cache: "no-store" }
+        : { next: { revalidate: revalidateSeconds, tags } },
+    )
     if (!res.ok) return null
-    return (await res.json()) as T
+    const json = (await res.json()) as unknown
+    if (json && typeof json === "object" && "data" in json) {
+      return (json as { data: T }).data
+    }
+    return json as T
   } catch {
     return null
   }
@@ -53,7 +60,7 @@ export async function getServerFlashSaleProducts(): Promise<Product[]> {
 }
 
 export async function getServerProductBySlug(slug: string): Promise<Product | undefined> {
-  const remote = await cachedServerFetch<Product>(`/products/${slug}`, ["products", `product:${slug}`], 60)
+  const remote = await cachedServerFetch<Product>(`/products/${slug}`, ["products", `product:${slug}`], 0)
   return remote ?? getProductBySlug(slug)
 }
 
@@ -84,7 +91,7 @@ export async function getServerVendorById(id: string): Promise<Vendor | undefine
 }
 
 export async function getServerVendorBySlug(slug: string): Promise<Vendor | undefined> {
-  const remote = await cachedServerFetch<Vendor>(`/vendors/slug/${slug}`, ["vendors", `vendor:${slug}`], 120)
+  const remote = await cachedServerFetch<Vendor>(`/vendors/${slug}`, ["vendors", `vendor:${slug}`], 120)
   return remote ?? getVendorBySlug(slug)
 }
 

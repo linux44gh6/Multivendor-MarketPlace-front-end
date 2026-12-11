@@ -29,6 +29,7 @@ import { AddToCartButton } from "@/components/product/add-to-cart-button"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
 import { useSupportChat } from "@/components/support/support-chat-provider"
 import { useToast } from "@/components/ui/use-toast"
+import { marketplaceApi } from "@/lib/api"
 import type { Product, ProductReview, Vendor } from "@/lib/types"
 import { cn, formatCurrency } from "@/lib/utils"
 
@@ -51,29 +52,20 @@ export function ProductDetailClient({ product, vendor }: ProductDetailClientProp
     return initial
   })
 
-  const [reviews, setReviews] = useState<ProductReview[]>(
-    product.reviews || [
-      {
-        id: "default-r1",
-        author: "Sarah Jenkins",
-        rating: 5,
-        date: "2026-10-18",
-        comment: "Super fast delivery and authentic packaging. Very happy with the quality!",
-        verifiedPurchase: true,
-      },
-      {
-        id: "default-r2",
-        author: "Marcus Chen",
-        rating: 4,
-        date: "2026-09-29",
-        comment: "Works exactly as described. Responsive seller and smooth checkout experience.",
-        verifiedPurchase: true,
-      },
-    ]
+  const [reviews, setReviews] = useState<ProductReview[]>(() =>
+    (product.reviews || []).map((r) => ({
+      ...r,
+      date:
+        r.date ||
+        ((r as unknown as { createdAt?: string }).createdAt
+          ? String((r as unknown as { createdAt?: string }).createdAt).split("T")[0]
+          : new Date().toISOString().split("T")[0]),
+    }))
   )
   const [reviewAuthor, setReviewAuthor] = useState("")
   const [reviewRating, setReviewRating] = useState(5)
   const [reviewComment, setReviewComment] = useState("")
+  const [submittingReview, setSubmittingReview] = useState(false)
 
   const wishlisted = isWishlisted(product.id)
   const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
@@ -87,21 +79,42 @@ export function ProductDetailClient({ product, vendor }: ProductDetailClientProp
     .map(([k, v]) => `${k}: ${v}`)
     .join(" / ")
 
-  const handleReviewSubmit = (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!reviewAuthor.trim() || !reviewComment.trim()) return
-    const newReview: ProductReview = {
-      id: `rev-${Date.now()}`,
-      author: reviewAuthor.trim(),
-      rating: reviewRating,
-      date: new Date().toISOString().split("T")[0],
-      comment: reviewComment.trim(),
-      verifiedPurchase: true,
+    if (!reviewAuthor.trim() || !reviewComment.trim() || submittingReview) return
+
+    setSubmittingReview(true)
+    try {
+      const saved = await marketplaceApi.submitReview({
+        productId: product.id,
+        author: reviewAuthor.trim(),
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        verifiedPurchase: true,
+      })
+
+      const newReview: ProductReview = {
+        id: saved.id,
+        author: saved.author,
+        rating: saved.rating,
+        date: (saved.createdAt || new Date().toISOString()).split("T")[0],
+        comment: saved.comment,
+        verifiedPurchase: saved.verifiedPurchase,
+      }
+
+      setReviews((prev) => [newReview, ...prev])
+      setReviewAuthor("")
+      setReviewComment("")
+      toast({ title: "Review posted!", description: "Your review has been saved." })
+    } catch (err) {
+      toast({
+        title: "Could not save review",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setSubmittingReview(false)
     }
-    setReviews((prev) => [newReview, ...prev])
-    setReviewAuthor("")
-    setReviewComment("")
-    toast({ title: "Review posted!", description: "Thank you for sharing your feedback." })
   }
 
   return (

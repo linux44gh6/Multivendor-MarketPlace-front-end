@@ -4,6 +4,7 @@ import type React from "react"
 import { createContext, useContext, useEffect, useState } from "react"
 import type { SupportMessage, SupportThread, Vendor } from "@/lib/types"
 import { marketplaceApi } from "@/lib/api"
+import { useAuth } from "@/components/auth/auth-provider"
 
 interface SupportChatContextType {
   isOpen: boolean
@@ -53,6 +54,7 @@ const SupportChatContext = createContext<SupportChatContextType>({
 const STORAGE_KEY = "emart_support_threads"
 
 export function SupportChatProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const [threads, setThreads] = useState<SupportThread[]>([DEFAULT_PLATFORM_THREAD])
   const [activeThreadId, setActiveThreadId] = useState<string>(DEFAULT_PLATFORM_THREAD.id)
@@ -118,6 +120,8 @@ export function SupportChatProvider({ children }: { children: React.ReactNode })
           type: targetThread.type,
           vendorId: targetThread.vendorId,
           vendorName: targetThread.vendorName,
+          customerId: user?.id || "guest",
+          customerName: user?.name || "Guest Shopper",
         }),
         new Promise((r) => setTimeout(r, 550)),
       ])

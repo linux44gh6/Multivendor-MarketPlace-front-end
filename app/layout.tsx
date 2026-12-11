@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "E-Mart — Trusted Multi-Vendor Online Marketplace",
   description:
     "Shop verified multi-vendor brands across electronics, fashion, home & living, beauty, and wellness with Buyer Protection, fast delivery, and 24/7 live support.",
+  icons: {
+    icon: [{ url: "/emart-logo.svg", type: "image/svg+xml" }],
+    shortcut: "/emart-logo.svg",
+    apple: "/emart-logo.svg",
+  },
   keywords: [
     "ecommerce",
     "multi-vendor marketplace",
