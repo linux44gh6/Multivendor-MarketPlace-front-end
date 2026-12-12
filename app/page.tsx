@@ -5,25 +5,38 @@ import {
   Truck,
   ShieldCheck,
   Headphones,
-  Store,
-  BadgeCheck,
-  Star,
   Flame,
   Lock,
   RotateCcw,
+  Sparkles,
+  Award,
+  Globe2,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { MegaHero } from "@/components/hero/mega-hero"
 import { FeaturedProducts } from "@/components/product/featured-products"
 import { CategoryShowcase } from "@/components/category-showcase"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { ProductCard } from "@/components/product/product-card"
 import { VendorCard } from "@/components/vendor/vendor-card"
+import { RecentlyViewed } from "@/components/product/recently-viewed"
+import { FlashSaleCountdown } from "@/components/flash-sale/flash-sale-countdown"
 import { CATEGORIES } from "@/lib/data/products"
 import { getServerFeaturedProducts, getServerFlashSaleProducts, getServerVendors } from "@/lib/server-data"
 
 export const revalidate = 60
+
+const MARQUEE_ITEMS = [
+  "TECHNOVA OFFICIAL",
+  "URBANTHREAD STUDIO",
+  "AURA HOME & LIVING",
+  "PUREGLOW BOTANICALS",
+  "PEAKPULSE ATHLETICS",
+  "100% ESCROW BUYER PROTECTION",
+  "EXPRESS GLOBAL FULFILLMENT",
+  "24/7 LIVE VENDOR & PLATFORM CHAT",
+]
 
 export default async function Home() {
   const [vendors, flashSaleAll, featuredProducts] = await Promise.all([
@@ -33,135 +46,75 @@ export default async function Home() {
   ])
   const flashDeals = flashSaleAll.slice(0, 4)
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "E-Mart Global Marketplace",
+    url: "https://www.e-mart.com",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://www.e-mart.com/products?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  }
+
   return (
     <div className="flex flex-col">
-      {/* Modern High-Trust Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white">
-        <div className="pointer-events-none absolute -left-24 top-12 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      {/* Interactive Three.js 3D Global Mega-Marketplace Hero */}
+      <MegaHero />
 
-        <div className="container relative py-14 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300">
-                <ShieldCheck className="h-4 w-4" />
-                Verified Multi-Vendor Marketplace • 100% Buyer Protection
-              </div>
-
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-[1.08] text-balance">
-                Shop Trusted Brands,{" "}
-                <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-                  All In One Place.
-                </span>
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed">
-                Discover curated electronics, fashion, home essentials, and clean beauty directly from verified
-                independent stores — with unified checkout, fast delivery, and 24/7 live support.
-              </p>
-
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-xl bg-emerald-500 px-7 text-base font-semibold text-slate-950 hover:bg-emerald-400"
-                >
-                  <Link href="/products">
-                    Explore Marketplace
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-xl border-slate-700 bg-white/5 px-7 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
-                >
-                  <Link href="/vendors">
-                    <Store className="mr-2 h-4 w-4 text-emerald-400" />
-                    Browse Vendors
-                  </Link>
-                </Button>
-              </div>
-
-              {/* Trust Metrics */}
-              <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-white/10">
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-white">50K+</div>
-                  <div className="text-xs text-slate-400">Protected Orders</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-white">4.9 ★</div>
-                  <div className="text-xs text-slate-400">Verified Rating</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-white">24/7</div>
-                  <div className="text-xs text-slate-400">Live Support Chat</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Showcase Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/60 p-3 shadow-2xl">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                  <Image
-                    src="/ecommerce-modern-hero.jpg"
-                    alt="E-Mart Curated Marketplace"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/15 bg-slate-950/80 p-3 backdrop-blur-md">
-                    <div>
-                      <p className="text-xs font-semibold text-emerald-400">Use Code: WELCOME10</p>
-                      <p className="text-sm font-bold text-white">10% Off Your First Order</p>
-                    </div>
-                    <Button size="sm" asChild className="rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400">
-                      <Link href="/flash-sale">Deals</Link>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Animated Global Brand & Trust Marquee */}
+      <div className="overflow-hidden border-b border-slate-200 bg-slate-900 py-3 text-xs font-bold tracking-[0.2em] text-slate-300">
+        <div className="flex w-max animate-marquee items-center gap-10">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span key={idx} className="inline-flex items-center gap-3 whitespace-nowrap">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              {item}
+            </span>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {/* Trust & Buyer Protection Strip */}
-      <section className="border-b border-slate-200/80 bg-white py-6">
+      {/* 4-Pillar Global Commerce Guarantees */}
+      <section className="border-b border-slate-200 bg-white py-6">
         <div className="container">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {[
               {
                 icon: ShieldCheck,
-                title: "100% Buyer Protection",
-                desc: "Full refund if item isn't as described",
+                title: "Escrow Buyer Protection",
+                desc: "Full refund if any vendor order isn't as described",
+                tone: "bg-emerald-50 text-emerald-600",
               },
               {
                 icon: Truck,
-                title: "Free Fast Shipping",
-                desc: "Free standard delivery over $99",
+                title: "Global Express Delivery",
+                desc: "Free tracked shipping on orders over $99",
+                tone: "bg-blue-50 text-blue-600",
               },
               {
                 icon: RotateCcw,
-                title: "30-Day Easy Returns",
-                desc: "Hassle-free returns across all sellers",
+                title: "30-Day Unified Returns",
+                desc: "One-click returns across all 12K+ verified stores",
+                tone: "bg-indigo-50 text-indigo-600",
               },
               {
                 icon: Headphones,
-                title: "24/7 Live Chat Support",
-                desc: "Direct platform & vendor messaging",
+                title: "24/7 Live Support Chat",
+                desc: "Instant platform help & direct seller messaging",
+                tone: "bg-amber-50 text-amber-600",
               },
             ].map((item) => (
-              <div key={item.title} className="flex items-start gap-3.5 rounded-xl p-2">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <div key={item.title} className="flex items-start gap-3.5 rounded-2xl p-2.5">
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.tone}`}>
                   <item.icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                  <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
                   <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
                 </div>
               </div>
@@ -170,35 +123,214 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Shop by Category */}
-      <section className="py-12 bg-slate-50/60">
+      {/* Amazon-Style 4-Card Quad Marketplace Discovery Grid */}
+      <section className="py-10 bg-slate-100/80 border-b border-slate-200/80">
+        <div className="container">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                title: "Upgrade Your Tech Setup",
+                cta: "Shop Electronics",
+                href: "/products?category=electronics",
+                tiles: [
+                  { label: "Smartphones", img: "/modern-smartphone.png", href: "/products?q=phone" },
+                  { label: "Keyboards", img: "/mechanical-keyboard.png", href: "/products?q=keyboard" },
+                  { label: "ANC Audio", img: "/diverse-people-listening-headphones.png", href: "/products?q=headphones" },
+                  { label: "Desk Mounts", img: "/monitor-arm.jpg", href: "/products?q=monitor" },
+                ],
+              },
+              {
+                title: "Refresh Your Home",
+                cta: "Explore Home & Living",
+                href: "/products?category=home-living",
+                tiles: [
+                  { label: "Coffee Makers", img: "/modern-coffee-maker.png", href: "/products?q=coffee" },
+                  { label: "Espresso", img: "/modern-coffee-machine.png", href: "/products?q=espresso" },
+                  { label: "LED Lighting", img: "/modern-desk-lamp.png", href: "/products?q=lamp" },
+                  { label: "Cozy Decor", img: "/cozy-living-room.png", href: "/products?category=home-living" },
+                ],
+              },
+              {
+                title: "Fashion & Clean Beauty",
+                cta: "Browse Style & Care",
+                href: "/products?category=fashion",
+                tiles: [
+                  { label: "Summer Dresses", img: "/floral-dress.png", href: "/products?q=dress" },
+                  { label: "Apparel Sets", img: "/diverse-fashion-collection.png", href: "/products?category=fashion" },
+                  { label: "Glass Skincare", img: "/beauty-products-collection.png", href: "/products?category=beauty-care" },
+                  { label: "Organic Care", img: "/organic-es.png", href: "/products?category=organic-essentials" },
+                ],
+              },
+              {
+                title: "Sports, Kids & Gifting",
+                cta: "Discover More",
+                href: "/products?category=sports-wellness",
+                tiles: [
+                  { label: "Running Shoes", img: "/running-shoes-on-track.png", href: "/products?q=running" },
+                  { label: "Fitness Kits", img: "/assorted-sports-gear.png", href: "/products?category=sports-wellness" },
+                  { label: "Kids Playroom", img: "/Kids_category.png", href: "/products?category=kids" },
+                  { label: "Gift Hampers", img: "/gift-items-and-packages.jpg", href: "/products?category=gifts" },
+                ],
+              },
+            ].map((quad) => (
+              <div
+                key={quad.title}
+                className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md"
+              >
+                <h2 className="text-lg font-extrabold tracking-tight text-slate-900 mb-4">{quad.title}</h2>
+                <div className="grid grid-cols-2 gap-3 flex-1">
+                  {quad.tiles.map((tile) => (
+                    <Link key={tile.label} href={tile.href} className="group block">
+                      <div className="relative aspect-square overflow-hidden rounded-xl bg-slate-100">
+                        <Image
+                          src={tile.img}
+                          alt={tile.label}
+                          fill
+                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 12vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <p className="mt-1.5 text-xs font-semibold text-slate-700 group-hover:text-blue-600 truncate">
+                        {tile.label}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+                <Link
+                  href={quad.href}
+                  className="mt-4 inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
+                >
+                  {quad.cta} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Mega-Marketplace Editorial Bento Pavilions */}
+      <section className="py-10 bg-slate-100/70">
+        <div className="container space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600">
+                <Sparkles className="h-3.5 w-3.5" />
+                Curated Mega Pavilions
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                Explore Flagship Destinations
+              </h2>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700"
+            >
+              All Departments <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {/* Large Primary Pavilion */}
+            <Link
+              href="/products?category=electronics"
+              className="group relative md:col-span-6 min-h-[280px] overflow-hidden rounded-3xl bg-slate-950 p-7 text-white flex flex-col justify-end shadow-lg"
+            >
+              <Image
+                src="/modern-smartphone.png"
+                alt="Flagship Electronics Pavilion"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
+              <div className="relative z-10 space-y-2">
+                <span className="inline-block rounded-full bg-blue-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                  Flagship Tech Hub
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-extrabold">Next-Gen Electronics &amp; Pro Desk Setups</h3>
+                <p className="text-sm text-slate-300 max-w-md">
+                  Authorized smartphones, ANC audio, and mechanical keyboards with 24-month warranty.
+                </p>
+              </div>
+            </Link>
+
+            {/* Right 2 Stacked / Split Pavilions */}
+            <div className="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <Link
+                href="/products?category=fashion"
+                className="group relative min-h-[280px] overflow-hidden rounded-3xl bg-slate-900 p-6 text-white flex flex-col justify-end shadow-md"
+              >
+                <Image
+                  src="/diverse-fashion-collection.png"
+                  alt="Global Fashion Pavilion"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 25vw"
+                  className="object-cover opacity-65 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+                <div className="relative z-10">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">New Season</span>
+                  <h3 className="mt-1 text-xl font-extrabold">Global Fashion</h3>
+                  <p className="mt-1 text-xs text-slate-200">Trending capsules &amp; everyday wear</p>
+                </div>
+              </Link>
+
+              <Link
+                href="/products?category=home-living"
+                className="group relative min-h-[280px] overflow-hidden rounded-3xl bg-slate-900 p-6 text-white flex flex-col justify-end shadow-md"
+              >
+                <Image
+                  src="/modern-coffee-maker.png"
+                  alt="Smart Home Pavilion"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 25vw"
+                  className="object-cover opacity-65 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+                <div className="relative z-10">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Smart Living</span>
+                  <h3 className="mt-1 text-xl font-extrabold">Home &amp; Kitchen</h3>
+                  <p className="mt-1 text-xs text-slate-200">Barista machines &amp; modern lighting</p>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Shop All Departments */}
+      <section className="py-12 bg-white border-y border-slate-200/80">
         <div className="container">
           <CategoryShowcase
-            title="Shop by Category"
-            subtitle="Explore handpicked departments from our verified multi-vendor partners"
+            title="Shop by Department"
+            subtitle="8 major departments spanning verified global & independent vendors"
             categories={CATEGORIES}
           />
         </div>
       </section>
 
-      {/* Flash Deals Section */}
-      <section className="py-12 bg-white border-y border-slate-200/70">
+      {/* Super Flash Deals Section with Live Countdown */}
+      <section className="py-12 bg-gradient-to-b from-slate-50 to-white">
         <div className="container space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#0b132b] via-indigo-950 to-blue-950 p-6 sm:p-8 text-white shadow-lg">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600 mb-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase text-slate-950 mb-2">
                 <Flame className="h-3.5 w-3.5" />
-                Limited-Time Savings
+                Super Flash Deals
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Today&apos;s Flash Deals</h2>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Massive Daily Markdowns</h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Limited-stock verified vendor drops refreshed every 24 hours.
+              </p>
             </div>
-            <Link
-              href="/flash-sale"
-              className="inline-flex items-center text-sm font-semibold text-rose-600 hover:text-rose-700"
-            >
-              See all flash deals
-              <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <FlashSaleCountdown />
+              <Button asChild className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-bold h-12 px-6 rounded-xl">
+                <Link href="/flash-sale">
+                  View All Deals <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -209,22 +341,27 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Verified Multi-Vendor Stores */}
-      <section className="py-12 bg-slate-50/70">
+      {/* Official Flagship Multi-Vendor Stores Pavilion */}
+      <section className="py-12 bg-slate-100/70 border-y border-slate-200/80">
         <div className="container space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Verified Multi-Vendor Stores</h2>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600">
+                <Award className="h-3.5 w-3.5" />
+                Vetted Multi-Vendor Network
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                Official Flagship Stores
+              </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Every seller is vetted for authenticity, on-time fulfillment, and customer satisfaction.
+                Direct from verified sellers with guaranteed authenticity, fast dispatch, and live vendor chat.
               </p>
             </div>
             <Link
               href="/vendors"
-              className="inline-flex items-center text-sm font-semibold text-emerald-600 hover:text-emerald-700"
+              className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700"
             >
-              All verified stores
-              <ArrowRight className="ml-1 h-4 w-4" />
+              Explore all stores <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </div>
 
@@ -236,44 +373,53 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="py-12 bg-white border-t border-slate-200/70">
+      {/* Featured Mega-Catalog */}
+      <section className="py-12 bg-white">
         <div className="container space-y-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Featured Products</h2>
-              <p className="mt-1 text-sm text-slate-500">Top-rated picks across all verified stores</p>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                Trending Across E-Mart
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">Top-rated bestsellers chosen by shoppers worldwide</p>
             </div>
             <Link
               href="/products"
-              className="inline-flex items-center text-sm font-semibold text-emerald-600 hover:text-emerald-700"
+              className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700"
             >
-              Browse full catalog
-              <ArrowRight className="ml-1 h-4 w-4" />
+              Browse full catalog <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </div>
           <FeaturedProducts products={featuredProducts} />
         </div>
       </section>
 
-      {/* Security & Support Trust Band */}
-      <section className="py-12 bg-slate-50/70">
+      {/* Recently Viewed Shelf (client-persisted, renders when user has history) */}
+      <RecentlyViewed />
+
+      {/* Global Enterprise Trust Band + Newsletter */}
+      <section className="py-12 bg-slate-100/70">
         <div className="container space-y-8">
-          <div className="rounded-3xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="rounded-3xl border border-blue-200/70 bg-gradient-to-r from-blue-50 via-white to-indigo-50 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/25">
                 <Lock className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Shop With Complete Confidence</h3>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700">
+                  <Globe2 className="h-3.5 w-3.5" /> Enterprise-Grade Trust
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                  Shop Across Thousands of Sellers With Zero Worry
+                </h3>
                 <p className="mt-1 max-w-2xl text-sm text-slate-600">
-                  Every multi-vendor checkout is 256-bit SSL encrypted. Your payment is protected until your items
-                  arrive safely, and our 24/7 live support chat is always one click away.
+                  Every multi-vendor checkout is 256-bit SSL encrypted with automatic per-vendor tracking, escrow payment
+                  protection, and 24/7 live chat support.
                 </p>
               </div>
             </div>
-            <Button asChild variant="outline" className="shrink-0 border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50">
-              <Link href="/support">Visit Help Center</Link>
+            <Button asChild className="shrink-0 bg-slate-900 text-white hover:bg-slate-800 font-semibold">
+              <Link href="/support">Visit Trust &amp; Help Center</Link>
             </Button>
           </div>
 

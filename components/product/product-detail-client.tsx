@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
@@ -28,6 +28,8 @@ import { ProductQuantityInline } from "@/components/product/product-quantity-inl
 import { AddToCartButton } from "@/components/product/add-to-cart-button"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
 import { useSupportChat } from "@/components/support/support-chat-provider"
+import { useCurrency } from "@/components/currency/currency-provider"
+import { recordRecentlyViewed } from "@/components/product/recently-viewed"
 import { useToast } from "@/components/ui/use-toast"
 import { marketplaceApi } from "@/lib/api"
 import type { Product, ProductReview, Vendor } from "@/lib/types"
@@ -41,7 +43,12 @@ interface ProductDetailClientProps {
 export function ProductDetailClient({ product, vendor }: ProductDetailClientProps) {
   const { toggleWishlist, isWishlisted } = useWishlist()
   const { openVendorChat } = useSupportChat()
+  const { formatPrice } = useCurrency()
   const { toast } = useToast()
+
+  useEffect(() => {
+    recordRecentlyViewed(product.id)
+  }, [product.id])
 
   const [quantity, setQuantity] = useState(1)
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
@@ -164,13 +171,13 @@ export function ProductDetailClient({ product, vendor }: ProductDetailClientProp
 
           <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-1.5">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-extrabold text-slate-900">{formatCurrency(effectivePrice)}</span>
+              <span className="text-3xl font-extrabold text-slate-900">{formatPrice(effectivePrice)}</span>
               {originalPrice && (
-                <span className="text-base text-slate-400 line-through">{formatCurrency(originalPrice)}</span>
+                <span className="text-base text-slate-400 line-through">{formatPrice(originalPrice)}</span>
               )}
             </div>
             <p className="text-xs text-slate-500">
-              Or 4 interest-free payments of <strong>{formatCurrency(effectivePrice / 4)}</strong> • Extra 5% off with
+              Or 4 interest-free payments of <strong>{formatPrice(effectivePrice / 4)}</strong> • Extra 5% off with
               Instant Pay
             </p>
           </div>

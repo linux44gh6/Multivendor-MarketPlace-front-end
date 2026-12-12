@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 210 40% 98%;
     --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
@@ -13,24 +13,24 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    --primary: 161 94% 30%; /* emerald-600 trustworthy commerce green */
+    --primary: 221 83% 53%; /* Royal Cobalt Blue — Mega-Marketplace Authority */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;
+    --secondary: 214 32% 95%;
     --secondary-foreground: 222 47% 11%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 16% 45%;
 
-    --accent: 152 81% 96%;
-    --accent-foreground: 161 94% 24%;
+    --accent: 221 100% 96%;
+    --accent-foreground: 221 83% 40%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 161 94% 30%;
+    --border: 214 32% 90%;
+    --input: 214 32% 90%;
+    --ring: 221 83% 53%;
 
     --radius: 0.75rem;
   }
@@ -45,7 +45,7 @@
     --popover: 222 47% 9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 160 84% 39%;
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 217 33% 17%;
@@ -62,7 +62,7 @@
 
     --border: 217 33% 18%;
     --input: 217 33% 18%;
-    --ring: 160 84% 39%;
+    --ring: 217 91% 60%;
   }
 }
 
@@ -71,7 +71,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-emerald-100 selection:text-emerald-900;
+    @apply bg-background text-foreground antialiased selection:bg-blue-100 selection:text-blue-950;
   }
 }
 

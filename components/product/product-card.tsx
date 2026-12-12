@@ -3,12 +3,13 @@
 import type React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Heart, ShoppingCart, Star, BadgeCheck, Store } from "lucide-react"
+import { Heart, ShoppingCart, Star, BadgeCheck, Store, Zap } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useCart } from "@/components/cart/use-cart"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
+import { useCurrency } from "@/components/currency/currency-provider"
 import { useToast } from "@/components/ui/use-toast"
 import { getVendorById } from "@/lib/data/vendors"
 import type { Product } from "@/lib/types"
@@ -22,6 +23,7 @@ interface ProductCardProps {
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { addItem } = useCart()
   const { toggleWishlist, isWishlisted } = useWishlist()
+  const { formatPrice } = useCurrency()
   const { toast } = useToast()
 
   const vendor = getVendorById(product.vendorId)
@@ -34,6 +36,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         ? product.price
         : undefined
   const discountPct = originalPrice ? Math.round(((originalPrice - effectivePrice) / originalPrice) * 100) : 0
+  const isExpressEligible = effectivePrice >= 60
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -70,8 +73,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   }
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg hover:shadow-slate-900/5">
-      {/* Image */}
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-xl hover:shadow-slate-900/5">
+      {/* Product Image */}
       <Link href={`/products/${product.slug}`} prefetch className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
         <Image
           src={product.images[0] || "/placeholder.svg"}
@@ -82,27 +85,27 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        {/* Badges */}
-        <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+        {/* Deal / Best Seller Badges */}
+        <div className="absolute left-2.5 top-2.5 flex flex-col gap-1.5">
           {discountPct > 0 && (
-            <Badge className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-rose-600">
-              -{discountPct}%
+            <Badge className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-black text-white hover:bg-rose-600 shadow-sm">
+              {discountPct}% OFF
             </Badge>
           )}
           {product.isNew && discountPct === 0 && (
-            <Badge className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-600">
-              New
+            <Badge className="rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-blue-600 shadow-sm">
+              Best Seller
             </Badge>
           )}
         </div>
 
-        {/* Wishlist button */}
+        {/* Wishlist Toggle */}
         <button
           type="button"
           onClick={handleWishlist}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           className={cn(
-            "absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition hover:scale-105",
+            "absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm backdrop-blur-sm transition hover:scale-105",
             wishlisted ? "text-rose-500" : "text-slate-600 hover:text-rose-500"
           )}
         >
@@ -110,49 +113,65 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </button>
 
         {product.stock === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px]">
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-900">Out of Stock</span>
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[1px]">
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-900">Out of Stock</span>
           </div>
         )}
       </Link>
 
       {/* Details */}
       <div className="flex flex-1 flex-col p-4">
-        {/* Vendor Chip */}
+        {/* Verified Vendor Chip */}
         {vendor && (
           <Link
             href={`/vendors/${vendor.slug}`}
-            className="mb-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-emerald-600 transition-colors w-fit"
+            className="mb-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600 transition-colors w-fit"
           >
-            <Store className="h-3 w-3 text-emerald-600" />
-            <span className="truncate max-w-[160px]">{vendor.name}</span>
+            <Store className="h-3 w-3 text-blue-600" />
+            <span className="truncate max-w-[165px]">{vendor.name}</span>
             {vendor.verified && <BadgeCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
           </Link>
         )}
 
         <Link
           href={`/products/${product.slug}`}
-          className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700"
+          className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-700"
         >
           {product.name}
         </Link>
 
-        {/* Rating */}
+        {/* Rating + Review Count */}
         <div className="mt-2 flex items-center gap-1.5">
           <div className="flex items-center">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span className="ml-1 text-xs font-semibold text-slate-800">{product.rating.toFixed(1)}</span>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star
+                key={i}
+                className={cn(
+                  "h-3.5 w-3.5",
+                  i < Math.floor(product.rating) ? "fill-amber-400 text-amber-400" : "text-slate-200"
+                )}
+              />
+            ))}
           </div>
+          <span className="text-xs font-bold text-slate-800">{product.rating.toFixed(1)}</span>
           <span className="text-xs text-slate-400">({product.reviewCount})</span>
-          <span className="ml-auto text-[11px] text-slate-400">{product.category}</span>
         </div>
 
-        {/* Price + Quick Add */}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+        {/* Express Delivery Tag */}
+        {isExpressEligible && (
+          <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-blue-700">
+            <Zap className="h-3 w-3 fill-amber-400 text-amber-500" />
+            <span>E-Mart Express</span>
+            <span className="font-normal text-slate-500">• Free Delivery</span>
+          </div>
+        )}
+
+        {/* Price + High-Converting Amber Gold Add-to-Cart */}
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3.5">
           <div>
-            <div className="text-base font-bold text-slate-900">{formatCurrency(effectivePrice)}</div>
+            <div className="text-lg font-black tracking-tight text-slate-950">{formatPrice(effectivePrice)}</div>
             {originalPrice && (
-              <div className="text-xs text-slate-400 line-through">{formatCurrency(originalPrice)}</div>
+              <div className="text-xs text-slate-400 line-through">{formatPrice(originalPrice)}</div>
             )}
           </div>
           <Button
@@ -160,7 +179,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             size="sm"
             disabled={product.stock === 0}
             onClick={handleQuickAdd}
-            className="h-9 rounded-xl bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-emerald-600 transition-colors"
+            className="h-9 rounded-xl bg-amber-400 px-3.5 text-xs font-extrabold text-slate-950 hover:bg-amber-300 shadow-sm transition-colors"
           >
             <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
             Add

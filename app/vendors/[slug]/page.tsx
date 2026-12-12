@@ -9,6 +9,7 @@ import { VendorChatButton } from "@/components/vendor/vendor-chat-button"
 import { getServerProductsByVendor, getServerVendorBySlug, getServerVendors } from "@/lib/server-data"
 
 export const revalidate = 60
+export const dynamicParams = true
 
 interface VendorStorePageProps {
   params: {

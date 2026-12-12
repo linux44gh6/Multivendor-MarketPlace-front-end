@@ -67,7 +67,7 @@ export function SupportChatWidget() {
       {isOpen && (
         <div className="mb-3 flex h-[540px] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
           {/* Header */}
-          <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 p-4 text-white">
+          <div className="bg-gradient-to-r from-[#070d1f] via-[#0f1d45] to-indigo-950 p-4 text-white">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
@@ -226,7 +226,7 @@ export function SupportChatWidget() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Open customer support chat"
-        className="group relative flex items-center gap-2.5 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl shadow-slate-900/25 transition-all hover:scale-[1.02] hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+        className="group relative flex items-center gap-2.5 rounded-full bg-[#0b132b] px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-950/35 ring-1 ring-white/15 transition-all hover:scale-[1.03] hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />

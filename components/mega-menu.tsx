@@ -20,14 +20,14 @@ export function MegaMenu() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-          <NavigationMenuTrigger className="h-9 gap-1.5 rounded-lg bg-slate-100 px-3 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 data-[state=open]:bg-emerald-50 data-[state=open]:text-emerald-700">
-            <LayoutGrid className="h-4 w-4" />
-            All Categories
+          <NavigationMenuTrigger className="h-9 gap-1.5 rounded-lg bg-slate-100 px-3 text-sm font-bold text-slate-900 hover:bg-blue-50 hover:text-blue-700 data-[state=open]:bg-blue-50 data-[state=open]:text-blue-700">
+            <LayoutGrid className="h-4 w-4 text-blue-600" />
+            All Departments
           </NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="grid w-[680px] grid-cols-3 gap-6 p-6">
+            <div className="grid w-[720px] grid-cols-3 gap-6 p-6">
               <div className="col-span-2">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
                   Shop by Department
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -35,9 +35,9 @@ export function MegaMenu() {
                     <NavigationMenuLink key={cat.slug} asChild>
                       <Link
                         href={`/products?category=${cat.slug}`}
-                        className="group rounded-xl p-2.5 transition-colors hover:bg-emerald-50"
+                        className="group rounded-xl p-2.5 transition-colors hover:bg-blue-50"
                       >
-                        <div className="text-sm font-semibold text-slate-800 group-hover:text-emerald-700">
+                        <div className="text-sm font-bold text-slate-900 group-hover:text-blue-700">
                           {cat.name}
                         </div>
                         <p className="text-xs text-slate-500 line-clamp-1">{cat.description}</p>
@@ -48,16 +48,16 @@ export function MegaMenu() {
               </div>
 
               <div className="border-l pl-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Featured Vendors
+                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Flagship Stores
                 </p>
-                <ul className="space-y-2">
+                <ul className="space-y-1.5">
                   {vendors.map((v) => (
                     <li key={v.id}>
                       <NavigationMenuLink asChild>
                         <Link
                           href={`/vendors/${v.slug}`}
-                          className="block rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-emerald-700"
+                          className="block rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
                         >
                           {v.name}
                         </Link>
@@ -67,7 +67,7 @@ export function MegaMenu() {
                 </ul>
                 <Link
                   href="/vendors"
-                  className="mt-4 inline-block text-xs font-semibold text-emerald-600 hover:underline"
+                  className="mt-4 inline-block text-xs font-bold text-blue-600 hover:underline"
                 >
                   Explore all verified stores →
                 </Link>

@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react"
 
 import { ProductDetailClient } from "@/components/product/product-detail-client"
 import { ProductCard } from "@/components/product/product-card"
+import { RecentlyViewed } from "@/components/product/recently-viewed"
 import {
   getServerProductBySlug,
   getServerProducts,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/server-data"
 
 export const dynamic = "force-dynamic"
+export const dynamicParams = true
 
 interface ProductPageProps {
   params: {
@@ -47,8 +49,35 @@ export default async function ProductPage({ params }: ProductPageProps) {
     getServerRelatedProducts(product.categorySlug, product.id, 4),
   ])
 
+  const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.images,
+    description: product.description,
+    sku: product.sku,
+    brand: { "@type": "Brand", name: product.brand },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: effectivePrice,
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: vendor ? { "@type": "Organization", name: vendor.name } : undefined,
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: product.rating,
+      reviewCount: product.reviewCount,
+    },
+  }
+
   return (
     <div className="container py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/" className="hover:text-emerald-600">
           Home
@@ -77,6 +106,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </section>
       )}
+
+      <div className="mt-10 -mx-4 sm:-mx-6 lg:-mx-8">
+        <RecentlyViewed excludeProductId={product.id} title="Recently Viewed Items" />
+      </div>
     </div>
   )
 }
