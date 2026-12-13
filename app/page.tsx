@@ -22,10 +22,10 @@ import { ProductCard } from "@/components/product/product-card"
 import { VendorCard } from "@/components/vendor/vendor-card"
 import { RecentlyViewed } from "@/components/product/recently-viewed"
 import { FlashSaleCountdown } from "@/components/flash-sale/flash-sale-countdown"
-import { CATEGORIES } from "@/lib/data/products"
-import { getServerFeaturedProducts, getServerFlashSaleProducts, getServerVendors } from "@/lib/server-data"
+import { HandicraftSpotlight } from "@/components/home/handicraft-spotlight"
+import { getServerCategories, getServerFeaturedProducts, getServerFlashSaleProducts, getServerProducts, getServerVendors } from "@/lib/server-data"
 
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 const MARQUEE_ITEMS = [
   "TECHNOVA OFFICIAL",
@@ -39,11 +39,16 @@ const MARQUEE_ITEMS = [
 ]
 
 export default async function Home() {
-  const [vendors, flashSaleAll, featuredProducts] = await Promise.all([
+  const [vendors, flashSaleAll, featuredProducts, CATEGORIES, allProducts] = await Promise.all([
     getServerVendors(),
     getServerFlashSaleProducts(),
     getServerFeaturedProducts(8),
+    getServerCategories(),
+    getServerProducts(),
   ])
+  const handicraftProducts = allProducts.filter(
+    (p) => p.categorySlug === "handicraft" || p.category.toLowerCase().includes("handicraft"),
+  )
   const flashDeals = flashSaleAll.slice(0, 4)
 
   const websiteJsonLd = {
@@ -134,9 +139,9 @@ export default async function Home() {
                 href: "/products?category=electronics",
                 tiles: [
                   { label: "Smartphones", img: "/modern-smartphone.png", href: "/products?q=phone" },
-                  { label: "Keyboards", img: "/mechanical-keyboard.png", href: "/products?q=keyboard" },
-                  { label: "ANC Audio", img: "/diverse-people-listening-headphones.png", href: "/products?q=headphones" },
-                  { label: "Desk Mounts", img: "/monitor-arm.jpg", href: "/products?q=monitor" },
+                  { label: "Keyboards", img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=500&q=80", href: "/products?q=keyboard" },
+                  { label: "ANC Audio", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80", href: "/products?q=earbuds" },
+                  { label: "Smartwatches", img: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=500&q=80", href: "/products?q=watch" },
                 ],
               },
               {
@@ -162,14 +167,14 @@ export default async function Home() {
                 ],
               },
               {
-                title: "Sports, Kids & Gifting",
-                cta: "Discover More",
-                href: "/products?category=sports-wellness",
+                title: "Gram Bangla Handicraft",
+                cta: "Explore Handicraft",
+                href: "/products?category=handicraft",
                 tiles: [
-                  { label: "Running Shoes", img: "/running-shoes-on-track.png", href: "/products?q=running" },
-                  { label: "Fitness Kits", img: "/assorted-sports-gear.png", href: "/products?category=sports-wellness" },
-                  { label: "Kids Playroom", img: "/Kids_category.png", href: "/products?category=kids" },
-                  { label: "Gift Hampers", img: "/gift-items-and-packages.jpg", href: "/products?category=gifts" },
+                  { label: "Nakshi Kantha", img: "https://images.unsplash.com/photo-1606722590583-6951b5ea92ef?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=kantha" },
+                  { label: "Golden Jute", img: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=jute" },
+                  { label: "Terracotta Clay", img: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=terracotta" },
+                  { label: "Shitalpati & Cane", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=shitalpati" },
                 ],
               },
             ].map((quad) => (
@@ -299,6 +304,8 @@ export default async function Home() {
       </section>
 
       {/* Shop All Departments */}
+      <HandicraftSpotlight products={handicraftProducts} />
+
       <section className="py-12 bg-white border-y border-slate-200/80">
         <div className="container">
           <CategoryShowcase

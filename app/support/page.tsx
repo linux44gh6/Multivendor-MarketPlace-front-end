@@ -1,10 +1,12 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { Headphones, ShieldCheck, Truck, RotateCcw, Store, MessageCircle, Mail, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { useSupportChat } from "@/components/support/support-chat-provider"
-import { getVendors } from "@/lib/data/vendors"
+import { marketplaceApi } from "@/lib/api"
+import type { Vendor } from "@/lib/types"
 
 const FAQS = [
   {
@@ -27,7 +29,10 @@ const FAQS = [
 
 export default function SupportPage() {
   const { openPlatformSupport, openVendorChat } = useSupportChat()
-  const vendors = getVendors()
+  const [vendors, setVendors] = useState<Vendor[]>([])
+  useEffect(() => {
+    marketplaceApi.fetchVendors().then(setVendors).catch(() => {})
+  }, [])
 
   return (
     <div className="container py-10 space-y-10">

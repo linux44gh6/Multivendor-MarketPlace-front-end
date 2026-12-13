@@ -47,9 +47,9 @@ export default function CartPage() {
 
   const [couponInput, setCouponInput] = useState("")
 
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return
-    const result = applyPromoCode(couponInput)
+    const result = await applyPromoCode(couponInput)
     toast({
       title: result.success ? "Promo code applied" : "Promo code error",
       description: result.message,

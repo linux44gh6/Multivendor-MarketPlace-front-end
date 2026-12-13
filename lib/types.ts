@@ -52,6 +52,8 @@ export interface Product {
   sku: string
   brand: string
   vendorId: string
+  vendorName?: string
+  vendorSlug?: string
   weight: number
   dimensions: {
     width: number
@@ -145,12 +147,29 @@ export interface SupportMessage {
 
 export interface SupportThread {
   id: string
+  backendThreadId?: string
   title: string
   type: "platform" | "vendor"
   vendorId?: string
   vendorSlug?: string
   vendorName?: string
+  productId?: string
+  productName?: string
+  productSlug?: string
+  productImage?: string
+  productPrice?: number
+  orderRef?: string
+  trackingCode?: string
   status: "online" | "away"
   messages: SupportMessage[]
   updatedAt: string
+}
+
+export interface MarketplaceCategory {
+  id: string
+  name: string
+  slug: string
+  image: string
+  description: string
+  featured?: boolean
 }

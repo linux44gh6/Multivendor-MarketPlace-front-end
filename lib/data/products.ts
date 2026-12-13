@@ -3,6 +3,12 @@ import { getVendorById } from "@/lib/data/vendors"
 
 export const CATEGORIES = [
   {
+    name: "Handicraft",
+    slug: "handicraft",
+    image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=80",
+    description: "Nakshi Kantha, Jute, Clay & Bamboo crafts by Gram Bangla women artisans",
+  },
+  {
     name: "Electronics",
     slug: "electronics",
     image: "/electronics-components.png",

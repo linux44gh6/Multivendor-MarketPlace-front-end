@@ -4,11 +4,10 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { History, ArrowRight } from "lucide-react"
 import { ProductCard } from "@/components/product/product-card"
-import { getProducts } from "@/lib/data/products"
+import { marketplaceApi } from "@/lib/api"
 import type { Product } from "@/lib/types"
 
 const STORAGE_KEY = "emart_recently_viewed"
-const allProducts = getProducts()
 
 export function recordRecentlyViewed(productId: string) {
   try {
@@ -37,12 +36,15 @@ export function RecentlyViewed({
       const raw = localStorage.getItem(STORAGE_KEY)
       if (!raw) return
       const ids: string[] = JSON.parse(raw)
-      const matched = ids
-        .filter((id) => id !== excludeProductId)
-        .map((id) => allProducts.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p))
-        .slice(0, 4)
-      setItems(matched)
+      if (ids.length === 0) return
+      marketplaceApi.fetchProducts().then((allProducts) => {
+        const matched = ids
+          .filter((id) => id !== excludeProductId)
+          .map((id) => allProducts.find((p) => p.id === id))
+          .filter((p): p is Product => Boolean(p))
+          .slice(0, 4)
+        setItems(matched)
+      }).catch(() => {})
     } catch {
       // ignore
     }

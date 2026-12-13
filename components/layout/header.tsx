@@ -140,8 +140,8 @@ export default function Header() {
                       { label: "Electronics", href: "/products?category=electronics" },
                       { label: "Fashion", href: "/products?category=fashion" },
                       { label: "Home & Living", href: "/products?category=home-living" },
-                      { label: "Beauty & Care", href: "/products?category=beauty-care" },
-                      { label: "Sports & Wellness", href: "/products?category=sports-wellness" },
+                      { label: "Beauty & Care", href: "/products?category=beauty-wellness" },
+                      { label: "Sports & Wellness", href: "/products?category=sports-outdoors" },
                       { label: "My Activity", href: "/activity" },
                       { label: "My Orders", href: "/orders" },
                       { label: "Wishlist", href: "/wishlist" },
@@ -332,6 +332,9 @@ export default function Header() {
             >
               <Store className="h-4 w-4" />
               Flagship Stores
+            </Link>
+            <Link href="/products?category=handicraft" className="font-bold text-emerald-700 hover:text-emerald-800">
+              Handicraft
             </Link>
             <Link href="/products?category=electronics" className="font-medium text-slate-700 hover:text-blue-600">
               Electronics

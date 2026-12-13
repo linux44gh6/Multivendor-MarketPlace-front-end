@@ -6,6 +6,7 @@ import { BadgeCheck, Star, MapPin, Truck, Clock, MessageCircle, ArrowRight } fro
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useSupportChat } from "@/components/support/support-chat-provider"
+import { resolveVendorBanner, resolveVendorLogo } from "@/lib/image-fallback"
 import type { Vendor } from "@/lib/types"
 
 interface VendorCardProps {
@@ -17,6 +18,9 @@ interface VendorCardProps {
 export function VendorCard({ vendor, productCount, variant = "detailed" }: VendorCardProps) {
   const { openVendorChat } = useSupportChat()
 
+  const logoSrc = resolveVendorLogo(vendor.name, vendor.logo)
+  const bannerSrc = resolveVendorBanner(vendor.name, vendor.banner)
+
   if (variant === "compact") {
     return (
       <Link
@@ -25,7 +29,7 @@ export function VendorCard({ vendor, productCount, variant = "detailed" }: Vendo
       >
         <div className="flex items-center gap-3">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
-            <Image src={vendor.logo} alt={vendor.name} fill sizes="48px" className="object-cover" />
+            <Image src={logoSrc} alt={vendor.name} fill sizes="48px" className="object-cover" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1">
@@ -56,7 +60,7 @@ export function VendorCard({ vendor, productCount, variant = "detailed" }: Vendo
     <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:shadow-md">
       <div className="relative h-32 bg-slate-100">
         <Image
-          src={vendor.banner}
+          src={bannerSrc}
           alt={vendor.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -65,7 +69,7 @@ export function VendorCard({ vendor, productCount, variant = "detailed" }: Vendo
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 to-transparent" />
         <div className="absolute bottom-3 left-4 flex items-center gap-3">
           <div className="relative h-14 w-14 overflow-hidden rounded-xl border-2 border-white bg-white shadow">
-            <Image src={vendor.logo} alt={vendor.name} fill sizes="56px" className="object-cover" />
+            <Image src={logoSrc} alt={vendor.name} fill sizes="56px" className="object-cover" />
           </div>
           <div className="text-white">
             <div className="flex items-center gap-1.5">

@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/product/product-card"
 import { FlashSaleCountdown } from "@/components/flash-sale/flash-sale-countdown"
 import { getServerFlashSaleProducts } from "@/lib/server-data"
 
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Flash Deals — E-Mart Marketplace",

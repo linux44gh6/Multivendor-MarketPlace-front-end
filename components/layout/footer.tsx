@@ -143,10 +143,10 @@ export default function Footer() {
         <Separator className="my-8 bg-slate-800" />
 
         <div className="flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} E-Mart Global Multi-Vendor Marketplace. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Bsellium Ltd. All rights reserved.</p>
           <span className="inline-flex items-center gap-1.5 text-slate-400">
             <CreditCard className="h-4 w-4 text-amber-400" />
-            Visa • Mastercard • Instant Pay • Bank Transfer • COD
+            SSLCommerz • Visa • Mastercard • Instant Pay • COD
           </span>
         </div>
       </div>

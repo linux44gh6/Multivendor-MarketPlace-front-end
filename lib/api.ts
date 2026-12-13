@@ -1,35 +1,29 @@
 /**
- * Multi-Vendor Storefront API Client
- *
- * Connected to the NestJS + Prisma + 3-Node PostgreSQL + Redis backend via
- * `NEXT_PUBLIC_API_URL` (e.g. http://localhost:5000/api/v1).
- * Automatically unwraps the `{ success, statusCode, message, data }` envelope
- * and falls back gracefully to local catalog data when `NEXT_PUBLIC_API_URL` is unset.
+ * Multi-Vendor Storefront LIVE API Client
+ * Always fetches live data from NestJS + Prisma + PostgreSQL backend (NEXT_PUBLIC_API_URL).
+ * Zero dummy/mock fallbacks.
  */
 
 import type {
+  CartItem,
+  MarketplaceCategory,
   Order,
   Product,
   ShippingAddress,
   SupportMessage,
   Vendor,
-  CartItem,
-} from "@/lib/types"
-import {
-  getProducts,
-  getProductBySlug,
-  getProductsByVendor,
-} from "@/lib/data/products"
-import { getVendors, getVendorBySlug } from "@/lib/data/vendors"
+} from '@/lib/types'
+import { normalizeProduct, normalizeVendor } from '@/lib/server-data'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || ""
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '')
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    credentials: "include",
+    cache: 'no-store',
+    credentials: 'include',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       ...(init?.headers || {}),
     },
   })
@@ -38,75 +32,69 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const errMessage =
-      (json && typeof json === "object" && "message" in json
+      (json && typeof json === 'object' && 'message' in json
         ? Array.isArray(json.message)
-          ? json.message.join(", ")
+          ? json.message.join(', ')
           : String(json.message)
         : null) || `API error ${res.status}: ${res.statusText}`
     throw new Error(errMessage)
   }
 
-  // Automatically unwrap NestJS TransformInterceptor envelope `{ success, data }`
-  if (json && typeof json === "object" && "data" in json) {
-    return (json as { data: T }).data
+  if (json && typeof json === 'object' && 'data' in json) {
+    const inner = (json as { data: unknown }).data
+    if (inner && typeof inner === 'object' && 'items' in (inner as Record<string, unknown>)) {
+      return (inner as { items: T }).items
+    }
+    return inner as T
   }
   return json as T
 }
 
 export const marketplaceApi = {
-  isRemoteConfigured: Boolean(API_BASE_URL),
+  isRemoteConfigured: true,
 
   async fetchProducts(params?: {
     category?: string
     vendorId?: string
     q?: string
+    featured?: boolean
+    onSale?: boolean
+    limit?: number
   }): Promise<Product[]> {
-    if (API_BASE_URL) {
-      const qs = new URLSearchParams()
-      if (params?.category) qs.set("category", params.category)
-      if (params?.vendorId) qs.set("vendorId", params.vendorId)
-      if (params?.q) qs.set("q", params.q)
-      const query = qs.toString()
-      return apiFetch<Product[]>(`/products${query ? `?${query}` : ""}`)
-    }
-    let list = getProducts()
-    if (params?.vendorId) list = getProductsByVendor(params.vendorId)
-    return list
+    const qs = new URLSearchParams()
+    if (params?.category) qs.set('category', params.category)
+    if (params?.vendorId) qs.set('vendorId', params.vendorId)
+    if (params?.q) qs.set('q', params.q)
+    if (params?.featured) qs.set('featured', 'true')
+    if (params?.onSale) qs.set('onSale', 'true')
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const query = qs.toString()
+    const raw = await apiFetch<unknown[]>(`/products${query ? `?${query}` : ''}`)
+    return Array.isArray(raw)
+      ? raw.map((item) => normalizeProduct(item as Record<string, unknown>))
+      : []
   },
 
   async fetchProductBySlug(slug: string): Promise<Product | undefined> {
-    if (API_BASE_URL) {
-      return apiFetch<Product>(`/products/${encodeURIComponent(slug)}`)
-    }
-    return getProductBySlug(slug)
+    const raw = await apiFetch<Record<string, unknown>>(`/products/${encodeURIComponent(slug)}`)
+    return raw ? normalizeProduct(raw) : undefined
   },
 
   async fetchVendors(): Promise<Vendor[]> {
-    if (API_BASE_URL) {
-      return apiFetch<Vendor[]>("/vendors")
-    }
-    return getVendors()
+    const raw = await apiFetch<unknown[]>('/vendors')
+    return Array.isArray(raw)
+      ? raw.map((item) => normalizeVendor(item as Record<string, unknown>))
+      : []
   },
 
   async fetchVendorBySlug(slug: string): Promise<Vendor | undefined> {
-    if (API_BASE_URL) {
-      return apiFetch<Vendor>(`/vendors/${encodeURIComponent(slug)}`)
-    }
-    return getVendorBySlug(slug)
+    const raw = await apiFetch<Record<string, unknown>>(`/vendors/${encodeURIComponent(slug)}`)
+    return raw ? normalizeVendor(raw) : undefined
   },
 
-  async fetchCategories() {
-    if (!API_BASE_URL) return []
-    return apiFetch<
-      Array<{
-        id: string
-        name: string
-        slug: string
-        image: string
-        description: string
-        featured: boolean
-      }>
-    >("/categories")
+  async fetchCategories(): Promise<MarketplaceCategory[]> {
+    const raw = await apiFetch<MarketplaceCategory[]>('/categories')
+    return Array.isArray(raw) ? raw : []
   },
 
   async validateCoupon(payload: {
@@ -114,20 +102,25 @@ export const marketplaceApi = {
     subtotal: number
     vendorId?: string
     productIds?: string[]
+    items?: Array<{ productId: string; vendorId: string; subtotal: number }>
   }): Promise<{
     valid: boolean
     discountAmount: number
+    eligibleSubtotal?: number
     promotion: {
       id: string
       title: string
       code: string
       type: string
+      scope?: string
+      vendorId?: string | null
+      vendorName?: string | null
       discountType: string
       discountValue: number
     }
   }> {
-    return apiFetch("/coupons/validate", {
-      method: "POST",
+    return apiFetch('/coupons/validate', {
+      method: 'POST',
       body: JSON.stringify(payload),
     })
   },
@@ -136,87 +129,32 @@ export const marketplaceApi = {
     items: CartItem[]
     address: ShippingAddress
     paymentMethod: string
-    shippingMethod: "standard" | "express"
+    shippingMethod: 'standard' | 'express'
     discount: number
     promoCode?: string
   }): Promise<Order> {
-    if (API_BASE_URL) {
-      return apiFetch<Order>("/orders", {
-        method: "POST",
-        body: JSON.stringify({
-          items: payload.items.map((item) => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            selectedVariant: item.selectedVariant,
-          })),
-          address: payload.address,
-          paymentMethod: payload.paymentMethod,
-          shippingMethod: payload.shippingMethod,
-          discount: payload.discount,
-          promoCode: payload.promoCode,
-          channel: "marketplace",
-        }),
-      })
-    }
-
-    // Local fallback when NEXT_PUBLIC_API_URL is not configured
-    const orderId = `EM-${Date.now().toString().slice(-6)}`
-    const grouped = new Map<string, CartItem[]>()
-    for (const item of payload.items) {
-      const list = grouped.get(item.vendorId) || []
-      list.push(item)
-      grouped.set(item.vendorId, list)
-    }
-
-    const perVendorShipping = payload.shippingMethod === "express" ? 14.99 : 0
-    const vendorOrders = Array.from(grouped.entries()).map(
-      ([vendorId, items], idx) => {
-        const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
-        const shippingFee =
-          subtotal >= 99 && payload.shippingMethod === "standard"
-            ? 0
-            : perVendorShipping || 6.99
-        return {
-          subOrderId: `${orderId}-V${idx + 1}`,
-          vendorId,
-          vendorName: items[0].vendorName,
-          vendorSlug: items[0].vendorSlug,
-          status: "confirmed" as const,
-          trackingCode: `TRK${Math.floor(10000000 + Math.random() * 90000000)}`,
-          estimatedDelivery:
-            payload.shippingMethod === "express"
-              ? "1–2 business days"
-              : "3–5 business days",
-          items,
-          subtotal,
-          shippingFee,
-        }
-      },
-    )
-
-    const subtotal = vendorOrders.reduce((s, v) => s + v.subtotal, 0)
-    const shippingTotal = vendorOrders.reduce((s, v) => s + v.shippingFee, 0)
-    const total = Math.max(0, subtotal + shippingTotal - payload.discount)
-
-    return {
-      id: orderId,
-      createdAt: new Date().toISOString(),
-      status: "confirmed",
-      paymentMethod: payload.paymentMethod,
-      shippingMethod: payload.shippingMethod,
-      address: payload.address,
-      subtotal,
-      shippingTotal,
-      discount: payload.discount,
-      total,
-      vendorOrders,
-    }
+    return apiFetch<Order>('/orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        items: payload.items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          selectedVariant: item.selectedVariant,
+        })),
+        address: payload.address,
+        paymentMethod: payload.paymentMethod,
+        shippingMethod: payload.shippingMethod,
+        discount: payload.discount,
+        promoCode: payload.promoCode,
+        channel: 'marketplace',
+      }),
+    })
   },
 
   async initSslcommerzPayment(payload: {
     items: CartItem[]
     address: ShippingAddress
-    shippingMethod: "standard" | "express"
+    shippingMethod: 'standard' | 'express'
     discount: number
     promoCode?: string
     customerId?: string
@@ -226,8 +164,8 @@ export const marketplaceApi = {
     sessionkey?: string
     gatewayUrl: string
   }> {
-    return apiFetch("/payments/sslcommerz/init", {
-      method: "POST",
+    return apiFetch('/payments/sslcommerz/init', {
+      method: 'POST',
       body: JSON.stringify({
         items: payload.items.map((item) => ({
           productId: item.productId,
@@ -235,12 +173,12 @@ export const marketplaceApi = {
           selectedVariant: item.selectedVariant,
         })),
         address: payload.address,
-        paymentMethod: "sslcommerz",
+        paymentMethod: 'sslcommerz',
         shippingMethod: payload.shippingMethod,
         discount: payload.discount,
         promoCode: payload.promoCode,
         customerId: payload.customerId,
-        channel: "marketplace",
+        channel: 'marketplace',
       }),
     })
   },
@@ -248,32 +186,33 @@ export const marketplaceApi = {
   async sendSupportMessage(payload: {
     threadId?: string
     message: string
-    type: "platform" | "vendor"
+    type: 'platform' | 'vendor'
     vendorId?: string
     vendorName?: string
     customerId?: string
     customerName?: string
     orderId?: string
-  }): Promise<SupportMessage> {
-    if (API_BASE_URL) {
-      const data = await apiFetch<{ threadId: string; message: SupportMessage }>(
-        "/support/chat",
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        },
+  }): Promise<{ threadId: string; message: SupportMessage }> {
+    return apiFetch<{ threadId: string; message: SupportMessage }>(
+      '/support/chat',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    )
+  },
+
+  async fetchSupportThread(threadId: string): Promise<{
+    id: string
+    messages: SupportMessage[]
+  } | null> {
+    try {
+      return await apiFetch<{ id: string; messages: SupportMessage[] }>(
+        `/support/threads/${encodeURIComponent(threadId)}`,
       )
-      return data.message
+    } catch {
+      return null
     }
-    const res = await fetch("/api/support/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-    if (!res.ok) {
-      throw new Error("Failed to send support message")
-    }
-    return res.json() as Promise<SupportMessage>
   },
 
   async submitReview(payload: {
@@ -292,24 +231,23 @@ export const marketplaceApi = {
       comment: string
       verifiedPurchase: boolean
       createdAt: string
-    }>("/reviews", {
-      method: "POST",
+    }>('/reviews', {
+      method: 'POST',
       body: JSON.stringify(payload),
     })
   },
 
   async trackAnalytics(payload: {
-    eventType: "page_view" | "product_view" | "add_to_cart" | "checkout"
+    eventType: 'page_view' | 'product_view' | 'add_to_cart' | 'checkout'
     vendorId?: string
     productId?: string
     source?: string
     sessionId: string
   }): Promise<void> {
-    if (!API_BASE_URL) return
     try {
-      await apiFetch("/analytics/track", {
-        method: "POST",
-        body: JSON.stringify({ ...payload, channel: "marketplace" }),
+      await apiFetch('/analytics/track', {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, channel: 'marketplace' }),
       })
     } catch {
       // Analytics tracking should never block UX

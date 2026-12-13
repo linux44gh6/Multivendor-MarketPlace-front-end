@@ -11,7 +11,7 @@ import { formatCurrency, formatDateTime } from "@/lib/utils"
 
 export default function OrdersPage() {
   const { orders } = useCart()
-  const { openPlatformSupport } = useSupportChat()
+  const { openPlatformSupport, openVendorChat } = useSupportChat()
 
   return (
     <div className="container py-10 space-y-8">
@@ -59,15 +59,31 @@ export default function OrdersPage() {
                   <Badge className="bg-emerald-600 text-white hover:bg-emerald-600 capitalize">
                     {order.status}
                   </Badge>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => openPlatformSupport(`Please help me check status for order ${order.id}`)}
-                    className="text-xs text-emerald-700 hover:bg-emerald-50"
-                  >
-                    <MessageCircle className="mr-1 h-3.5 w-3.5" />
-                    Support
-                  </Button>
+                  {order.vendorOrders[0] && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        openVendorChat(
+                          {
+                            id: order.vendorOrders[0].vendorId,
+                            name: order.vendorOrders[0].vendorName,
+                            slug: order.vendorOrders[0].vendorSlug,
+                          },
+                          {
+                            order: {
+                              orderId: order.id,
+                              trackingCode: order.vendorOrders[0].trackingCode,
+                            },
+                          },
+                        )
+                      }
+                      className="text-xs text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <MessageCircle className="mr-1 h-3.5 w-3.5" />
+                      Message Seller
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -89,6 +105,20 @@ export default function OrdersPage() {
                           Tracking: <strong className="font-mono text-slate-800">{sub.trackingCode}</strong>
                         </span>
                         <span>Est. {sub.estimatedDelivery}</span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            openVendorChat(
+                              { id: sub.vendorId, name: sub.vendorName, slug: sub.vendorSlug },
+                              { order: { orderId: order.id, trackingCode: sub.trackingCode } },
+                            )
+                          }
+                          className="h-7 px-2.5 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                        >
+                          <MessageCircle className="mr-1 h-3 w-3" />
+                          Message Seller
+                        </Button>
                       </div>
                     </div>
 

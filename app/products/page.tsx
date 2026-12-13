@@ -4,7 +4,7 @@ import { getServerProducts, getServerVendors } from "@/lib/server-data"
 import { ProductsCatalogClient } from "@/components/product/products-catalog-client"
 import ProductsLoading from "@/app/products/loading"
 
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Marketplace Catalog — E-Mart",

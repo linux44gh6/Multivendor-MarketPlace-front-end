@@ -300,7 +300,15 @@ export function ProductDetailClient({ product, vendor }: ProductDetailClientProp
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => openVendorChat(vendor, product.name)}
+                  onClick={() =>
+                    openVendorChat(vendor, {
+                      id: product.id,
+                      name: product.name,
+                      slug: product.slug,
+                      image: product.images?.[0],
+                      price: effectivePrice,
+                    })
+                  }
                   className="flex-1 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                 >
                   <MessageCircle className="h-4 w-4" />

@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Heart, ShoppingCart, Star, BadgeCheck, Store, Zap } from "lucide-react"
@@ -11,7 +12,7 @@ import { useCart } from "@/components/cart/use-cart"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
 import { useCurrency } from "@/components/currency/currency-provider"
 import { useToast } from "@/components/ui/use-toast"
-import { getVendorById } from "@/lib/data/vendors"
+import { resolveProductImage } from "@/lib/image-fallback"
 import type { Product } from "@/lib/types"
 import { cn, formatCurrency } from "@/lib/utils"
 
@@ -26,7 +27,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { formatPrice } = useCurrency()
   const { toast } = useToast()
 
-  const vendor = getVendorById(product.vendorId)
+  const fallbackImg = resolveProductImage(product.name, product.categorySlug)
+  const initialImg = resolveProductImage(product.name, product.categorySlug, product.images?.[0])
+  const [imgSrc, setImgSrc] = useState(initialImg)
+
+  const vendor = product.vendorName ? { id: product.vendorId, name: product.vendorName, slug: product.vendorSlug || product.vendorId, verified: true } : null
   const wishlisted = isWishlisted(product.id)
   const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
   const originalPrice =
@@ -77,11 +82,12 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       {/* Product Image */}
       <Link href={`/products/${product.slug}`} prefetch className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
         <Image
-          src={product.images[0] || "/placeholder.svg"}
+          src={imgSrc}
           alt={product.name}
           fill
           priority={priority}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          onError={() => setImgSrc(fallbackImg)}
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
 

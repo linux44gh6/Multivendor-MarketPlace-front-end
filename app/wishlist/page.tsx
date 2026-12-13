@@ -1,16 +1,20 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Heart, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ProductCard } from "@/components/product/product-card"
 import { useWishlist } from "@/components/wishlist/wishlist-provider"
-import { getProducts } from "@/lib/data/products"
-
-const allProducts = getProducts()
+import { marketplaceApi } from "@/lib/api"
+import type { Product } from "@/lib/types"
 
 export default function WishlistPage() {
   const { wishlistIds, clearWishlist } = useWishlist()
+  const [allProducts, setAllProducts] = useState<Product[]>([])
+  useEffect(() => {
+    marketplaceApi.fetchProducts().then(setAllProducts).catch(() => {})
+  }, [])
   const savedProducts = allProducts.filter((p) => wishlistIds.includes(p.id))
 
   return (

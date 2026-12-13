@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { LayoutGrid } from "lucide-react"
 import {
@@ -10,11 +11,16 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
-import { CATEGORIES } from "@/lib/data/products"
-import { getVendors } from "@/lib/data/vendors"
+import { marketplaceApi } from "@/lib/api"
+import type { MarketplaceCategory, Vendor } from "@/lib/types"
 
 export function MegaMenu() {
-  const vendors = getVendors()
+  const [vendors, setVendors] = useState<Vendor[]>([])
+  const [CATEGORIES, setCategories] = useState<MarketplaceCategory[]>([])
+  useEffect(() => {
+    marketplaceApi.fetchVendors().then(setVendors).catch(() => {})
+    marketplaceApi.fetchCategories().then(setCategories).catch(() => {})
+  }, [])
 
   return (
     <NavigationMenu>

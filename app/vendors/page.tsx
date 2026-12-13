@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react"
 import { VendorCard } from "@/components/vendor/vendor-card"
 import { getServerProducts, getServerVendors } from "@/lib/server-data"
 
-export const revalidate = 120
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Verified Vendors — E-Mart Marketplace",

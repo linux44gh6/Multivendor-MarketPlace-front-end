@@ -5,7 +5,6 @@ import { ShoppingCart, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/use-toast"
 import { useCart } from "@/components/cart/use-cart"
-import { getVendorById } from "@/lib/data/vendors"
 import type { Product } from "@/lib/types"
 
 interface AddToCartButtonProps {
@@ -20,7 +19,7 @@ export function AddToCartButton({ product, quantity = 1, selectedVariant, classN
   const { toast } = useToast()
   const [justAdded, setJustAdded] = useState(false)
 
-  const vendor = getVendorById(product.vendorId)
+  const vendor = product.vendorName ? { id: product.vendorId, name: product.vendorName, slug: product.vendorSlug || product.vendorId } : null
   const effectivePrice = product.isOnSale && product.salePrice ? product.salePrice : product.price
 
   const handleAddToCart = () => {

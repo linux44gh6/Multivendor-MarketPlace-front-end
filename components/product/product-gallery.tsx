@@ -5,6 +5,7 @@ import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { resolveProductImage } from "@/lib/image-fallback"
 import { cn } from "@/lib/utils"
 
 interface ProductGalleryProps {
@@ -13,14 +14,20 @@ interface ProductGalleryProps {
 }
 
 export function ProductGallery({ images, name }: ProductGalleryProps) {
+  const safeImages =
+    images && images.length > 0
+      ? images.map((img) => resolveProductImage(name, undefined, img))
+      : [resolveProductImage(name)]
+  const fallback = resolveProductImage(name)
   const [currentImage, setCurrentImage] = useState(0)
+  const [failedIdx, setFailedIdx] = useState<Record<number, boolean>>({})
 
   const handlePrevious = () => {
-    setCurrentImage((prev) => (prev === 0 ? images.length - 1 : prev - 1))
+    setCurrentImage((prev) => (prev === 0 ? safeImages.length - 1 : prev - 1))
   }
 
   const handleNext = () => {
-    setCurrentImage((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+    setCurrentImage((prev) => (prev === safeImages.length - 1 ? 0 : prev + 1))
   }
 
   const handleThumbnailClick = (index: number) => {
@@ -29,16 +36,17 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-slate-100">
         <Image
-          src={images[currentImage] || "/placeholder.svg"}
+          src={failedIdx[currentImage] ? fallback : safeImages[currentImage] || fallback}
           alt={name}
           fill
           sizes="(max-width: 1024px) 100vw, 50vw"
+          onError={() => setFailedIdx((prev) => ({ ...prev, [currentImage]: true }))}
           className="object-cover"
           priority
         />
-        {images.length > 1 && (
+        {safeImages.length > 1 && (
           <>
             <Button
               variant="ghost"
@@ -47,7 +55,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
               onClick={handlePrevious}
             >
               <ChevronLeft className="h-4 w-4" />
-              <span className="sr-only">Imagem anterior</span>
+              <span className="sr-only">Previous image</span>
             </Button>
             <Button
               variant="ghost"
@@ -56,14 +64,14 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
               onClick={handleNext}
             >
               <ChevronRight className="h-4 w-4" />
-              <span className="sr-only">Próxima imagem</span>
+              <span className="sr-only">Next image</span>
             </Button>
           </>
         )}
       </div>
-      {images.length > 1 && (
+      {safeImages.length > 1 && (
         <div className="flex space-x-2 overflow-x-auto pb-1">
-          {images.map((image, index) => (
+          {safeImages.map((image, index) => (
             <button
               key={index}
               className={cn(
@@ -73,10 +81,11 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
               onClick={() => handleThumbnailClick(index)}
             >
               <Image
-                src={image || "/placeholder.svg"}
+                src={failedIdx[index] ? fallback : image || fallback}
                 alt={`${name} - View ${index + 1}`}
                 fill
                 sizes="64px"
+                onError={() => setFailedIdx((prev) => ({ ...prev, [index]: true }))}
                 className="object-cover"
               />
             </button>

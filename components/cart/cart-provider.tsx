@@ -1,7 +1,8 @@
 "use client"
 
 import type React from "react"
-import { createContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useEffect, useMemo, useState } from "react"
+import { marketplaceApi } from "@/lib/api"
 import type { CartItem, Order, VendorCartGroup } from "@/lib/types"
 
 export type { CartItem }
@@ -17,8 +18,12 @@ interface CartContextType {
   cartCount: number
   vendorCount: number
   promoCode: string | null
+  promoTitle: string | null
   discountAmount: number
-  applyPromoCode: (code: string) => { success: boolean; message: string }
+  applyPromoCode: (
+    code: string,
+    overrideItems?: CartItem[],
+  ) => Promise<{ success: boolean; message: string; discountAmount?: number }>
   removePromoCode: () => void
   orders: Order[]
   saveOrder: (order: Order) => void
@@ -36,8 +41,9 @@ export const CartContext = createContext<CartContextType>({
   cartCount: 0,
   vendorCount: 0,
   promoCode: null,
+  promoTitle: null,
   discountAmount: 0,
-  applyPromoCode: () => ({ success: false, message: "" }),
+  applyPromoCode: async () => ({ success: false, message: "" }),
   removePromoCode: () => {},
   orders: [],
   saveOrder: () => {},
@@ -51,6 +57,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [promoCode, setPromoCode] = useState<string | null>(null)
+  const [promoTitle, setPromoTitle] = useState<string | null>(null)
+  const [discountAmount, setDiscountAmount] = useState<number>(0)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -86,12 +94,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartTotal = useMemo(
     () => items.reduce((total, item) => total + item.price * item.quantity, 0),
-    [items]
+    [items],
   )
 
   const cartCount = useMemo(
     () => items.reduce((count, item) => count + item.quantity, 0),
-    [items]
+    [items],
   )
 
   const itemsByVendor = useMemo<VendorCartGroup[]>(() => {
@@ -115,18 +123,52 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return Array.from(map.values())
   }, [items])
 
-  const discountAmount = useMemo(() => {
-    if (!promoCode) return 0
-    if (promoCode === "WELCOME10") return Number((cartTotal * 0.1).toFixed(2))
-    if (promoCode === "SAVE20" && cartTotal >= 150) return 20
-    return 0
-  }, [promoCode, cartTotal])
+  const validateAgainstBackend = useCallback(
+    async (code: string, targetItems: CartItem[]) => {
+      const normalized = code.trim().toUpperCase()
+      const subtotal = targetItems.reduce((s, i) => s + i.price * i.quantity, 0)
+      const res = await marketplaceApi.validateCoupon({
+        code: normalized,
+        subtotal,
+        items: targetItems.map((i) => ({
+          productId: i.productId,
+          vendorId: i.vendorId,
+          subtotal: Number((i.price * i.quantity).toFixed(2)),
+        })),
+      })
+      return res
+    },
+    [],
+  )
+
+  // Re-validate applied coupon whenever cart items/quantities change
+  useEffect(() => {
+    if (!promoCode) return
+    if (items.length === 0) {
+      setPromoCode(null)
+      setPromoTitle(null)
+      setDiscountAmount(0)
+      return
+    }
+    validateAgainstBackend(promoCode, items)
+      .then((res) => {
+        setDiscountAmount(res.discountAmount)
+        setPromoTitle(res.promotion.title)
+      })
+      .catch(() => {
+        setPromoCode(null)
+        setPromoTitle(null)
+        setDiscountAmount(0)
+      })
+  }, [items, promoCode, validateAgainstBackend])
 
   const addItem = (item: CartItem) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === item.id)
       if (existing) {
-        return prev.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i))
+        return prev.map((i) =>
+          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i,
+        )
       }
       return [...prev, item]
     })
@@ -147,25 +189,51 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => {
     setItems([])
     setPromoCode(null)
+    setPromoTitle(null)
+    setDiscountAmount(0)
   }
 
-  const applyPromoCode = (code: string) => {
+  const applyPromoCode = async (code: string, overrideItems?: CartItem[]) => {
+    const targetItems = overrideItems && overrideItems.length > 0 ? overrideItems : items
     const normalized = code.trim().toUpperCase()
-    if (normalized === "WELCOME10") {
-      setPromoCode("WELCOME10")
-      return { success: true, message: "WELCOME10 applied — 10% off your order!" }
+    if (!normalized) {
+      return { success: false, message: "Please enter a coupon code." }
     }
-    if (normalized === "SAVE20") {
-      if (cartTotal < 150) {
-        return { success: false, message: "SAVE20 requires a minimum subtotal of $150." }
+    if (targetItems.length === 0) {
+      return { success: false, message: "Add products to your cart before applying a coupon." }
+    }
+
+    try {
+      const res = await validateAgainstBackend(normalized, targetItems)
+      setPromoCode(res.promotion.code || normalized)
+      setPromoTitle(res.promotion.title)
+      setDiscountAmount(res.discountAmount)
+
+      const discountLabel =
+        res.promotion.discountType === "percentage"
+          ? `${res.promotion.discountValue}% off`
+          : `$${res.promotion.discountValue} off`
+      const scopeLabel = res.promotion.vendorName
+        ? ` on ${res.promotion.vendorName} items`
+        : ""
+      return {
+        success: true,
+        discountAmount: res.discountAmount,
+        message: `${normalized} applied — ${discountLabel}${scopeLabel} (-$${res.discountAmount.toFixed(2)})!`,
       }
-      setPromoCode("SAVE20")
-      return { success: true, message: "SAVE20 applied — $20 off your order!" }
+    } catch (err) {
+      return {
+        success: false,
+        message: err instanceof Error ? err.message : "Invalid or inapplicable coupon code.",
+      }
     }
-    return { success: false, message: "Invalid promo code. Try WELCOME10 or SAVE20." }
   }
 
-  const removePromoCode = () => setPromoCode(null)
+  const removePromoCode = () => {
+    setPromoCode(null)
+    setPromoTitle(null)
+    setDiscountAmount(0)
+  }
 
   const saveOrder = (order: Order) => {
     setOrders((prev) => [order, ...prev])
@@ -184,6 +252,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cartCount,
         vendorCount: itemsByVendor.length,
         promoCode,
+        promoTitle,
         discountAmount,
         applyPromoCode,
         removePromoCode,

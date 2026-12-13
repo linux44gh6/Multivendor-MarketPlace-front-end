@@ -8,7 +8,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import {
   ChevronLeft,
   CreditCard,
-  Landmark,
   QrCode,
   Banknote,
   ShieldCheck,
@@ -28,12 +27,9 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { useNotifications } from "@/components/notifications/notification-provider"
 import { CreditCardForm } from "@/components/checkout/credit-card-form"
 import { PixPayment } from "@/components/checkout/pix-payment"
-import { BoletoPayment } from "@/components/checkout/boleto-payment"
 import CheckoutLoading from "@/app/checkout/loading"
-import { getProductById } from "@/lib/data/products"
-import { getVendorById } from "@/lib/data/vendors"
 import { marketplaceApi } from "@/lib/api"
-import type { CartItem, VendorCartGroup } from "@/lib/types"
+import type { CartItem, Product, VendorCartGroup } from "@/lib/types"
 import { formatCurrency } from "@/lib/utils"
 
 function CheckoutContent() {
@@ -42,37 +38,54 @@ function CheckoutContent() {
   const { toast } = useToast()
   const { user } = useAuth()
   const { addNotification } = useNotifications()
-  const { items: cartItems, discountAmount, clearCart, saveOrder, isHydrated } = useCart()
+  const { items: cartItems, promoCode, discountAmount, applyPromoCode, removePromoCode, clearCart, saveOrder, isHydrated } = useCart()
+  const [checkoutCoupon, setCheckoutCoupon] = useState("")
+  const [applyingCoupon, setApplyingCoupon] = useState(false)
 
   const buyNowId = searchParams.get("buyNow")
   const buyNowQty = Math.max(1, Number(searchParams.get("qty") || 1))
   const buyNowVariant = searchParams.get("variant") || undefined
 
+  const [buyNowProduct, setBuyNowProduct] = useState<Product | null>(null)
+  const [loadingBuyNow, setLoadingBuyNow] = useState(Boolean(buyNowId))
+
+  useEffect(() => {
+    if (!buyNowId) {
+      setLoadingBuyNow(false)
+      return
+    }
+    setLoadingBuyNow(true)
+    marketplaceApi
+      .fetchProductBySlug(buyNowId)
+      .then((prod) => setBuyNowProduct(prod || null))
+      .catch(() => setBuyNowProduct(null))
+      .finally(() => setLoadingBuyNow(false))
+  }, [buyNowId])
+
   const checkoutItems = useMemo<CartItem[]>(() => {
-    if (buyNowId) {
-      const product = getProductById(buyNowId)
-      if (product) {
-        const vendor = getVendorById(product.vendorId)
-        const price = product.isOnSale && product.salePrice ? product.salePrice : product.price
-        return [
-          {
-            id: `${product.id}-buynow`,
-            productId: product.id,
-            name: product.name,
-            price,
-            quantity: buyNowQty,
-            image: product.images[0],
-            slug: product.slug,
-            vendorId: product.vendorId,
-            vendorName: vendor?.name || "Verified Seller",
-            vendorSlug: vendor?.slug || "",
-            selectedVariant: buyNowVariant,
-          },
-        ]
-      }
+    if (buyNowId && buyNowProduct) {
+      const price =
+        buyNowProduct.isOnSale && buyNowProduct.salePrice
+          ? buyNowProduct.salePrice
+          : buyNowProduct.price
+      return [
+        {
+          id: `${buyNowProduct.id}-buynow`,
+          productId: buyNowProduct.id,
+          name: buyNowProduct.name,
+          price,
+          quantity: buyNowQty,
+          image: buyNowProduct.images[0],
+          slug: buyNowProduct.slug,
+          vendorId: buyNowProduct.vendorId,
+          vendorName: buyNowProduct.vendorName || buyNowProduct.brand || "Verified Seller",
+          vendorSlug: buyNowProduct.vendorSlug || "",
+          selectedVariant: buyNowVariant,
+        },
+      ]
     }
     return cartItems
-  }, [buyNowId, buyNowQty, buyNowVariant, cartItems])
+  }, [buyNowId, buyNowProduct, buyNowQty, buyNowVariant, cartItems])
 
   const groupedByVendor = useMemo<VendorCartGroup[]>(() => {
     const map = new Map<string, VendorCartGroup>()
@@ -124,7 +137,7 @@ function CheckoutContent() {
   }, [paymentStatusParam, toast])
 
   const subtotal = checkoutItems.reduce((s, i) => s + i.price * i.quantity, 0)
-  const appliedDiscount = buyNowId ? 0 : discountAmount
+  const appliedDiscount = discountAmount
   const shippingCost =
     shippingMethod === "express" ? 14.99 * groupedByVendor.length : subtotal >= 99 ? 0 : 6.99 * groupedByVendor.length
   const instantPaySavings = paymentMethod === "instant-pay" ? Number(((subtotal + shippingCost - appliedDiscount) * 0.05).toFixed(2)) : 0
@@ -160,6 +173,7 @@ function CheckoutContent() {
           address: addressPayload,
           shippingMethod,
           discount: appliedDiscount,
+          promoCode: promoCode || undefined,
           customerId: user?.id,
         })
         saveOrder(result.order)
@@ -172,12 +186,22 @@ function CheckoutContent() {
         return
       }
 
+      const resolvedPaymentMethod =
+        paymentMethod === "cod"
+          ? "Cash on Delivery (COD)"
+          : paymentMethod === "credit-card"
+            ? "Credit / Debit Card"
+            : paymentMethod === "instant-pay"
+              ? "Instant Pay"
+              : paymentMethod
+
       const order = await marketplaceApi.createMultiVendorOrder({
         items: checkoutItems,
         address: addressPayload,
-        paymentMethod,
+        paymentMethod: resolvedPaymentMethod,
         shippingMethod,
         discount: appliedDiscount + instantPaySavings,
+        promoCode: promoCode || undefined,
       })
 
       saveOrder(order)
@@ -209,7 +233,7 @@ function CheckoutContent() {
     }
   }
 
-  if (!isHydrated && !buyNowId) {
+  if ((!isHydrated && !buyNowId) || loadingBuyNow) {
     return <CheckoutLoading />
   }
 
@@ -374,7 +398,7 @@ function CheckoutContent() {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-slate-900">4. Payment Method</h2>
             <Tabs value={paymentMethod} onValueChange={setPaymentMethod}>
-              <TabsList className="grid grid-cols-2 sm:grid-cols-5 h-auto gap-1 p-1 mb-5">
+              <TabsList className="grid grid-cols-2 sm:grid-cols-4 h-auto gap-1 p-1 mb-5">
                 <TabsTrigger value="sslcommerz" className="gap-1.5 py-2 text-xs font-semibold">
                   <ShieldCheck className="h-4 w-4 text-emerald-600" /> SSLCommerz
                 </TabsTrigger>
@@ -383,9 +407,6 @@ function CheckoutContent() {
                 </TabsTrigger>
                 <TabsTrigger value="instant-pay" className="gap-1.5 py-2 text-xs">
                   <QrCode className="h-4 w-4" /> Instant Pay (-5%)
-                </TabsTrigger>
-                <TabsTrigger value="bank-transfer" className="gap-1.5 py-2 text-xs">
-                  <Landmark className="h-4 w-4" /> Bank Transfer
                 </TabsTrigger>
                 <TabsTrigger value="cod" className="gap-1.5 py-2 text-xs">
                   <Banknote className="h-4 w-4" /> Cash on Delivery
@@ -411,13 +432,16 @@ function CheckoutContent() {
               <TabsContent value="instant-pay">
                 <PixPayment amount={grandTotal} />
               </TabsContent>
-              <TabsContent value="bank-transfer">
-                <BoletoPayment amount={grandTotal} />
-              </TabsContent>
               <TabsContent value="cod">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900">
-                  Pay securely in cash or by mobile card reader when your parcel arrives at your doorstep. Available on
-                  all verified vendor shipments.
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-1.5 text-sm text-emerald-950">
+                  <div className="flex items-center gap-2 font-bold text-emerald-800">
+                    <Banknote className="h-4 w-4" />
+                    Cash on Delivery (No Upfront Payment)
+                  </div>
+                  <p className="text-xs text-emerald-900/80 leading-relaxed">
+                    Click <strong>Confirm Order</strong> below to place your order immediately. Pay{" "}
+                    <strong>{formatCurrency(grandTotal)}</strong> in cash when your parcel arrives at your doorstep.
+                  </p>
                 </div>
               </TabsContent>
             </Tabs>
@@ -462,6 +486,53 @@ function CheckoutContent() {
 
             <Separator />
 
+            {/* Vendor / Platform Coupon Code */}
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold text-slate-600">Coupon / Promo Code</Label>
+              {promoCode ? (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+                  <span className="font-bold text-emerald-800">{promoCode} applied</span>
+                  <button
+                    type="button"
+                    onClick={removePromoCode}
+                    className="text-rose-600 font-semibold hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    value={checkoutCoupon}
+                    onChange={(e) => setCheckoutCoupon(e.target.value)}
+                    placeholder="Enter vendor coupon code"
+                    className="h-9 text-xs uppercase"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={applyingCoupon || !checkoutCoupon.trim()}
+                    onClick={async () => {
+                      setApplyingCoupon(true)
+                      const res = await applyPromoCode(checkoutCoupon, checkoutItems)
+                      setApplyingCoupon(false)
+                      toast({
+                        title: res.success ? "Coupon applied!" : "Coupon invalid",
+                        description: res.message,
+                        variant: res.success ? "default" : "destructive",
+                      })
+                      if (res.success) setCheckoutCoupon("")
+                    }}
+                  >
+                    {applyingCoupon ? "..." : "Apply"}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <Separator />
+
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-500">Subtotal</span>
@@ -500,7 +571,15 @@ function CheckoutContent() {
               disabled={isProcessing}
               className="w-full h-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
             >
-              {isProcessing ? "Confirming Multi-Vendor Order..." : `Pay ${formatCurrency(grandTotal)}`}
+              {isProcessing
+                ? paymentMethod === "sslcommerz"
+                  ? "Connecting to SSLCommerz..."
+                  : "Confirming Order..."
+                : paymentMethod === "cod"
+                  ? "Confirm Order"
+                  : paymentMethod === "sslcommerz"
+                    ? `Pay ${formatCurrency(grandTotal)} via SSLCommerz`
+                    : `Pay ${formatCurrency(grandTotal)}`}
             </Button>
 
             <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-3 text-xs text-emerald-800">
