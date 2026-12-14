@@ -106,7 +106,17 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/support" className="text-slate-400 hover:text-amber-400 transition-colors">
-                  Help Center &amp; Returns
+                  Help Center &amp; Support
+                </Link>
+              </li>
+              <li>
+                <Link href="/policies" className="text-slate-400 hover:text-amber-400 transition-colors">
+                  Policies &amp; Legal Center
+                </Link>
+              </li>
+              <li>
+                <Link href="/policies#returns" className="text-slate-400 hover:text-amber-400 transition-colors">
+                  Return &amp; Refund Policy
                 </Link>
               </li>
             </ul>
@@ -143,7 +153,18 @@ export default function Footer() {
         <Separator className="my-8 bg-slate-800" />
 
         <div className="flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Bsellium Ltd. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p>© {new Date().getFullYear()} Bsellium Ltd. All rights reserved.</p>
+            <Link href="/policies#privacy" className="text-slate-400 hover:text-amber-400 transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/policies#terms" className="text-slate-400 hover:text-amber-400 transition-colors">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/policies" className="text-slate-400 hover:text-amber-400 transition-colors">
+              All Policies
+            </Link>
+          </div>
           <span className="inline-flex items-center gap-1.5 text-slate-400">
             <CreditCard className="h-4 w-4 text-amber-400" />
             SSLCommerz • Visa • Mastercard • Instant Pay • COD
