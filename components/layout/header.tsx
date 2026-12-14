@@ -44,6 +44,7 @@ import { Logo } from "@/components/ui/Logo"
 import { AuthDialog } from "@/components/auth/auth-dialog"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { RegionCurrencySelector } from "@/components/currency/region-currency-selector"
+import { CurrencyAmount } from "@/components/currency/currency-amount"
 import { CATEGORIES } from "@/lib/data/products"
 
 export default function Header() {
@@ -85,7 +86,7 @@ export default function Header() {
             </span>
             <span className="hidden xl:flex items-center gap-1.5 text-slate-400">
               <Truck className="h-3.5 w-3.5 text-blue-400" />
-              Free Express over $99
+              Free Express over <CurrencyAmount usd={99} />
             </span>
           </div>
 

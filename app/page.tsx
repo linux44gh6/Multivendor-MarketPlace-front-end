@@ -23,11 +23,15 @@ import { VendorCard } from "@/components/vendor/vendor-card"
 import { RecentlyViewed } from "@/components/product/recently-viewed"
 import { FlashSaleCountdown } from "@/components/flash-sale/flash-sale-countdown"
 import { HandicraftSpotlight } from "@/components/home/handicraft-spotlight"
+import { CurrencyAmount } from "@/components/currency/currency-amount"
+import { BRAND } from "@/lib/brand"
 import { getServerCategories, getServerFeaturedProducts, getServerFlashSaleProducts, getServerProducts, getServerVendors } from "@/lib/server-data"
 
 export const dynamic = "force-dynamic"
 
 const MARQUEE_ITEMS = [
+  "GRAM BANGLA HANDICRAFT • WOMEN ARTISANS",
+  "SHILPOBARI GRAMIN CRAFTS",
   "TECHNOVA OFFICIAL",
   "URBANTHREAD STUDIO",
   "AURA HOME & LIVING",
@@ -54,11 +58,11 @@ export default async function Home() {
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "E-Mart Global Marketplace",
-    url: "https://www.e-mart.com",
+    name: `${BRAND.fullTitle} — Global Marketplace`,
+    url: "https://velora.bsellium.com",
     potentialAction: {
       "@type": "SearchAction",
-      target: "https://www.e-mart.com/products?q={search_term_string}",
+      target: "https://velora.bsellium.com/products?q={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   }
@@ -98,7 +102,11 @@ export default async function Home() {
               {
                 icon: Truck,
                 title: "Global Express Delivery",
-                desc: "Free tracked shipping on orders over $99",
+                desc: (
+                  <>
+                    Free tracked shipping on orders over <CurrencyAmount usd={99} />
+                  </>
+                ),
                 tone: "bg-blue-50 text-blue-600",
               },
               {
@@ -128,8 +136,51 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Amazon-Style 4-Card Quad Marketplace Discovery Grid */}
-      <section className="py-10 bg-slate-100/80 border-b border-slate-200/80">
+      {/* 4. Shop by Department — Quick Visual Category Strip */}
+      <section className="py-10 bg-white border-b border-slate-200/80">
+        <div className="container">
+          <CategoryShowcase
+            title="Shop by Department"
+            subtitle={`${CATEGORIES.length} major departments spanning verified global & independent Gram Bangla vendors`}
+            categories={CATEGORIES}
+          />
+        </div>
+      </section>
+
+      {/* 5. Super Flash Deals Section with Live Countdown */}
+      <section className="py-12 bg-gradient-to-b from-slate-50 to-white border-b border-slate-200/80">
+        <div className="container space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#0b132b] via-indigo-950 to-blue-950 p-6 sm:p-8 text-white shadow-lg">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase text-slate-950 mb-2">
+                <Flame className="h-3.5 w-3.5" />
+                Super Flash Deals
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Massive Daily Markdowns</h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Limited-stock verified vendor drops refreshed every 24 hours.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <FlashSaleCountdown />
+              <Button asChild className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-bold h-12 px-6 rounded-xl">
+                <Link href="/flash-sale">
+                  View All Deals <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {flashDeals.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Amazon-Style 4-Card Quad Marketplace Discovery Grid */}
+      <section className="py-12 bg-slate-100/80 border-b border-slate-200/80">
         <div className="container">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
@@ -139,9 +190,9 @@ export default async function Home() {
                 href: "/products?category=electronics",
                 tiles: [
                   { label: "Smartphones", img: "/modern-smartphone.png", href: "/products?q=phone" },
-                  { label: "Keyboards", img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=500&q=80", href: "/products?q=keyboard" },
-                  { label: "ANC Audio", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80", href: "/products?q=earbuds" },
-                  { label: "Smartwatches", img: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=500&q=80", href: "/products?q=watch" },
+                  { label: "Keyboards", img: "/mechanical-keyboard.png", href: "/products?q=keyboard" },
+                  { label: "ANC Audio", img: "/diverse-people-listening-headphones.png", href: "/products?q=earbuds" },
+                  { label: "Desk Mounts", img: "/laptop-stand.jpg", href: "/products?category=electronics" },
                 ],
               },
               {
@@ -171,10 +222,10 @@ export default async function Home() {
                 cta: "Explore Handicraft",
                 href: "/products?category=handicraft",
                 tiles: [
-                  { label: "Nakshi Kantha", img: "https://images.unsplash.com/photo-1606722590583-6951b5ea92ef?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=kantha" },
-                  { label: "Golden Jute", img: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=jute" },
-                  { label: "Terracotta Clay", img: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=terracotta" },
-                  { label: "Shitalpati & Cane", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=500&q=80", href: "/products?category=handicraft&q=shitalpati" },
+                  { label: "Nakshi Kantha", img: "/images/gram-bangla-handicraft-crafts.jpg", href: "/products?category=handicraft&q=kantha" },
+                  { label: "Women Artisans", img: "/images/gram-bangla-artisans-showcase.jpg", href: "/vendors/shilpobari-gramin-crafts" },
+                  { label: "Artisan Gifts", img: "/gift-items-and-packages.jpg", href: "/products?category=handicraft" },
+                  { label: "Organic Crafts", img: "/organic-es.png", href: "/products?category=handicraft" },
                 ],
               },
             ].map((quad) => (
@@ -213,8 +264,32 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Mega-Marketplace Editorial Bento Pavilions */}
-      <section className="py-10 bg-slate-100/70">
+      {/* 7. Signature Gram Bangla Handicraft Spotlight */}
+      <HandicraftSpotlight products={handicraftProducts} />
+
+      {/* 8. Featured Mega-Catalog (Trending Bestsellers) */}
+      <section className="py-12 bg-white border-b border-slate-200/80">
+        <div className="container space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                Trending Across {BRAND.name}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">Top-rated bestsellers chosen by shoppers worldwide</p>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700"
+            >
+              Browse full catalog <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </div>
+          <FeaturedProducts products={featuredProducts} />
+        </div>
+      </section>
+
+      {/* 9. Mega-Marketplace Editorial Bento Pavilions */}
+      <section className="py-12 bg-slate-100/70">
         <div className="container space-y-6">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -303,53 +378,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Shop All Departments */}
-      <HandicraftSpotlight products={handicraftProducts} />
-
+      {/* 10. Official Flagship Multi-Vendor Stores Pavilion */}
       <section className="py-12 bg-white border-y border-slate-200/80">
-        <div className="container">
-          <CategoryShowcase
-            title="Shop by Department"
-            subtitle="8 major departments spanning verified global & independent vendors"
-            categories={CATEGORIES}
-          />
-        </div>
-      </section>
-
-      {/* Super Flash Deals Section with Live Countdown */}
-      <section className="py-12 bg-gradient-to-b from-slate-50 to-white">
-        <div className="container space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#0b132b] via-indigo-950 to-blue-950 p-6 sm:p-8 text-white shadow-lg">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase text-slate-950 mb-2">
-                <Flame className="h-3.5 w-3.5" />
-                Super Flash Deals
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Massive Daily Markdowns</h2>
-              <p className="mt-1 text-sm text-slate-300">
-                Limited-stock verified vendor drops refreshed every 24 hours.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <FlashSaleCountdown />
-              <Button asChild className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-bold h-12 px-6 rounded-xl">
-                <Link href="/flash-sale">
-                  View All Deals <ArrowRight className="ml-1.5 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {flashDeals.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Official Flagship Multi-Vendor Stores Pavilion */}
-      <section className="py-12 bg-slate-100/70 border-y border-slate-200/80">
         <div className="container space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -377,27 +407,6 @@ export default async function Home() {
               <VendorCard key={vendor.id} vendor={vendor} variant="compact" />
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Featured Mega-Catalog */}
-      <section className="py-12 bg-white">
-        <div className="container space-y-6">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                Trending Across E-Mart
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">Top-rated bestsellers chosen by shoppers worldwide</p>
-            </div>
-            <Link
-              href="/products"
-              className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700"
-            >
-              Browse full catalog <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </div>
-          <FeaturedProducts products={featuredProducts} />
         </div>
       </section>
 

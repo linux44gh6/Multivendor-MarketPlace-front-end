@@ -17,9 +17,9 @@ import Footer from "@/components/layout/footer"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "E-Mart — Trusted Multi-Vendor Online Marketplace",
+  title: "Velora by Bsellium Ltd. — Global Multi-Vendor Marketplace",
   description:
-    "Shop verified multi-vendor brands across electronics, fashion, home & living, beauty, and wellness with Buyer Protection, fast delivery, and 24/7 live support.",
+    "Shop verified global brands and authentic Gram Bangla women-led handicraft stores on Velora by Bsellium Ltd., backed by Escrow Buyer Protection and 24/7 live support.",
   icons: {
     icon: [{ url: "/emart-logo.svg", type: "image/svg+xml" }],
     shortcut: "/emart-logo.svg",

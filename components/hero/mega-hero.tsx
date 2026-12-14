@@ -83,7 +83,7 @@ export function MegaHero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
               </span>
-              E-MART GLOBAL MULTI-VENDOR MARKETPLACE • 100% BUYER PROTECTION
+              VELORA BY BSELLIUM LTD. • GLOBAL MULTI-VENDOR MARKETPLACE
             </div>
 
             <h1 className="text-4xl font-black tracking-tight sm:text-5xl xl:text-6xl leading-[1.06] text-balance">
